@@ -137,7 +137,7 @@ internal static class RearViewController
             wanted = Logic.Step(keys, ModSettings.SmallCameraKeyMode.Value);
             if (keys.SmallPressed)
             {
-                ModLog.Verbose("Controller: " + ModSettings.SmallCameraKey.Value + " pressed (" + ModSettings.SmallCameraKeyMode.Value + ") -> rear view " + wanted);
+                ModLog.Info("Controller: " + ModSettings.SmallCameraKey.Value + " pressed (" + ModSettings.SmallCameraKeyMode.Value + ") -> rear view " + wanted);
             }
 
             _lastOffReason = "";
@@ -147,6 +147,9 @@ internal static class RearViewController
             ModLog.Verbose("Controller: rear view off - " + offReason);
             _lastOffReason = offReason;
         }
+        // GameProbe B12: a bound key always gets a log line, also while the rear view cannot show (menu, chat, no player, mod off).
+        if (offReason != null && (KeyPressed(ModSettings.SmallCameraKey.Value) || KeyPressed(ModSettings.FullScreenKey.Value)))
+            ModLog.Info("Controller: rear-view key pressed while the rear view is off (" + offReason + ") - nothing to show");
         Show(wanted);
         { var returnedAt152 = _shown; if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.TickInner:152", 2d)) ModLog.Every("RearViewController.TickInner:152", 2d, $"RearViewController.TickInner: returns {returnedAt152} (line 152)"); return returnedAt152; }
     }
