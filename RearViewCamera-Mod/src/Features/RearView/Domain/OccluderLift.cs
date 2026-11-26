@@ -1,4 +1,5 @@
 using System;
+using RearViewCamera.Core;
 
 namespace RearViewCamera.Logic;
 
@@ -17,6 +18,7 @@ internal static class OccluderLift
     /// <param name="pitchDegrees">Degrees to tilt the camera down so it aims at eye height lookAhead metres behind (0..89).</param>
     internal static void For(float eyeY, float occluderTopY, float clearance, float maxRaise, float lookAhead, out float raise, out float pitchDegrees)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("OccluderLift.For", 2d, $"OccluderLift.For(eyeY={eyeY}, occluderTopY={occluderTopY}, clearance={clearance}, maxRaise={maxRaise}, lookAhead={lookAhead})");
         raise = Math.Max(0f, Math.Min(maxRaise, occluderTopY + clearance - eyeY));
         // Stryker disable once Equality : raise == 0 gives atan2(0, lookAhead) = 0 degrees anyway
         pitchDegrees = raise <= 0f || lookAhead <= 0f ? 0f : (float)Math.Min(89.0, Math.Atan2(raise, lookAhead) * 180.0 / Math.PI);
@@ -25,9 +27,10 @@ internal static class OccluderLift
     /// Moves `current` towards `target` by at most speed * seconds (smooth lift, no jumps at 15 renders a second).
     internal static float Toward(float current, float target, float speed, float seconds)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("OccluderLift.Toward", 2d, $"OccluderLift.Toward(current={current}, target={target}, speed={speed}, seconds={seconds})");
         float step = Math.Max(0f, speed * seconds);
         // Stryker disable once Equality : a distance of exactly one step lands on the target either way
-        if (Math.Abs(target - current) <= step) return target;
-        return current + Math.Sign(target - current) * step;
+        if (Math.Abs(target - current) <= step) { var returnedAt33 = target; if (RuleLog.IsOn()) RuleLog.Every("OccluderLift.Toward:33", 2d, $"OccluderLift.Toward: returns {returnedAt33} (line 33)"); return returnedAt33; }
+        { var returnedAt34 = current + Math.Sign(target - current) * step; if (RuleLog.IsOn()) RuleLog.Every("OccluderLift.Toward:34", 2d, $"OccluderLift.Toward: returns {returnedAt34} (line 34)"); return returnedAt34; }
     }
 }

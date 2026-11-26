@@ -1,14 +1,14 @@
 {
   "name": "RearViewCamera",
-  "description": "RearViewCamera (client-only rear view): loads with its exact KydlCore, settings tab in the KY hub, the small window toggles with its key, the full-screen view only while its key is held, EnableAll off shows nothing (MIGRATION_DECISIONS C14-C26)",
+  "description": "RearViewCamera (client-only rear view): loads with its exact KydlCore, settings tab in the KY hub, the small window toggles with its key, the full-screen view only while its key is held, EnableAll off shows nothing (MIGRATION_PLAN C14-C26)",
   "requireMods": [
     {
       "guid": "com.kydldev.RearViewCamera",
-      "minVersion": "2.0.1"
+      "minVersion": "2.0.2"
     },
     {
       "guid": "com.kydldev.KydlCore",
-      "minVersion": "1.1.1"
+      "minVersion": "1.2.0"
     }
   ],
   "configOverrides": [

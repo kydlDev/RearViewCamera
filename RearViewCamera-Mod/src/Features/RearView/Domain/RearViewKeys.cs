@@ -1,3 +1,4 @@
+using RearViewCamera.Core;
 namespace RearViewCamera.Logic;
 
 /// <summary>The key state of one frame, read by the controller from the game and handed to <see cref="RearViewKeyLogic"/>.</summary>
@@ -20,6 +21,7 @@ internal struct RearViewKeys
 
     public override string ToString()
     {
-        return "small held " + SmallHeld + ", small pressed " + SmallPressed + ", full held " + FullHeld + ", blocked " + Blocked + ", ui key " + UiOpeningKey + ", map " + MapOpen + ", screen hidden " + ScreenHidden;
+        if (RuleLog.IsOn()) RuleLog.Every("RearViewKeys.ToString", 2d, $"RearViewKeys.ToString() - small held={SmallHeld}, full held={FullHeld}");
+        { var returnedAt25 = "small held " + SmallHeld + ", small pressed " + SmallPressed + ", full held " + FullHeld + ", blocked " + Blocked + ", ui key " + UiOpeningKey + ", map " + MapOpen + ", screen hidden " + ScreenHidden; if (RuleLog.IsOn()) RuleLog.Every("RearViewKeys.ToString:25", 2d, $"RearViewKeys.ToString: returns {returnedAt25} (line 25)"); return returnedAt25; }
     }
 }

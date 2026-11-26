@@ -84,6 +84,10 @@
         "expect": "Off"
       },
       "timeout": 5
+    },
+    {
+      "do": "console",
+      "command": "killall"
     }
   ],
   "asserts": [

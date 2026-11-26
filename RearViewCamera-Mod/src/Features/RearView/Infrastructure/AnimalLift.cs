@@ -1,8 +1,10 @@
 using KydlCore.Common;
 using RearViewCamera.Logic;
 using UnityEngine;
+using RearViewCamera.Core;
 
 namespace RearViewCamera.Rendering;
+// kydl:read-only-observer - only READS the creature between the player and the rear camera to lift the camera over it; it never moves, commands or spawns a creature (PROJECT_RULES 28).
 
 /// <summary>
 /// R7 / D-031, game side: finds a creature between the player's eyes and the rear camera (or around the camera point) and lifts /
@@ -44,7 +46,7 @@ internal sealed class AnimalLift
         float dt = _lastTime < 0f ? 1f : now - _lastTime;
         _lastTime = now;
         _lift = OccluderLift.Toward(_lift, target, ModSettings.LiftSpeed.Value, dt);
-        if (_lift <= 0f) return;
+        if (_lift <= 0f) { if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Apply:48", 2d)) ModLog.Every("AnimalLift.Apply:48", 2d, $"AnimalLift.Apply: returns (line 48) - inputs (player={player}, eye={eye}, look={look}, position={position}, rotation={rotation})"); return; }
         OccluderLift.For(0f, _lift - ModSettings.LiftClearance.Value, ModSettings.LiftClearance.Value, ModSettings.LiftMax.Value, ModSettings.LiftLookAhead.Value,
             out _, out float pitch);
         position += Vector3.up * _lift;
@@ -54,6 +56,7 @@ internal sealed class AnimalLift
     /// Resets the smoothing when the rearview is hidden.
     internal void Reset()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Reset", 2d)) ModLog.Every("AnimalLift.Reset", 2d, $"AnimalLift.Reset() - lift was {_lift:0.00} m, last blocker {_lastBlocker}");
         _lift = 0f;
         _lastTime = -1f;
         _lastBlocker = 0;
@@ -61,6 +64,7 @@ internal sealed class AnimalLift
 
     Character FindBlocker(Player player, Vector3 eye, Vector3 camera, out float top)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.FindBlocker", 2d)) ModLog.Every("AnimalLift.FindBlocker", 2d, $"AnimalLift.FindBlocker(player={player}, eye={eye}, camera={camera})");
         top = float.MinValue;
         Character best = null;
         Vector3 dir = camera - eye;
@@ -72,17 +76,18 @@ internal sealed class AnimalLift
         }
         int m = Physics.OverlapSphereNonAlloc(camera, ModSettings.LiftProbeRadius.Value, Overlaps, _mask, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < m; i++) best = Higher(Overlaps[i], player, best, ref top);
-        return best;
+        { var returnedAt78 = best; if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.FindBlocker:78", 2d)) ModLog.Every("AnimalLift.FindBlocker:78", 2d, $"AnimalLift.FindBlocker: returns {returnedAt78} (line 78)"); return returnedAt78; }
     }
 
     static Character Higher(Collider c, Player player, Character best, ref float top)
     {
-        if (c == null) return best;
+        if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher", 2d)) ModLog.Every("AnimalLift.Higher", 2d, $"AnimalLift.Higher(c={c}, player={player}, best={best}, top={top})");
+        if (c == null) { var returnedAt84 = best; if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher:84", 2d)) ModLog.Every("AnimalLift.Higher:84", 2d, $"AnimalLift.Higher: returns {returnedAt84} (line 84)"); return returnedAt84; }
         Character ch = c.GetComponentInParent<Character>();
-        if (ch == null || ch == player) return best;
+        if (ch == null || ch == player) { var returnedAt86 = best; if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher:86", 2d)) ModLog.Every("AnimalLift.Higher:86", 2d, $"AnimalLift.Higher: returns {returnedAt86} (line 86)"); return returnedAt86; }
         float y = c.bounds.max.y;
-        if (y <= top) return best;
+        if (y <= top) { var returnedAt88 = best; if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher:88", 2d)) ModLog.Every("AnimalLift.Higher:88", 2d, $"AnimalLift.Higher: returns {returnedAt88} (line 88)"); return returnedAt88; }
         top = y;
-        return ch;
+        { var returnedAt90 = ch; if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher:90", 2d)) ModLog.Every("AnimalLift.Higher:90", 2d, $"AnimalLift.Higher: returns {returnedAt90} (line 90)"); return returnedAt90; }
     }
 }

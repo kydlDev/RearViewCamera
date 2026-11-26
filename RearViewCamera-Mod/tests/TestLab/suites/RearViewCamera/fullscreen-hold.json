@@ -23,6 +23,10 @@
       },
       "timeout": 10,
       "label": "released: off again"
+    },
+    {
+      "do": "console",
+      "command": "killall"
     }
   ],
   "asserts": [

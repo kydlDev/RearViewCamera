@@ -8,7 +8,7 @@ namespace RearViewCamera.Testing;
 /// </summary>
 internal static class TestHooks
 {
-    /// Every test starts here (MIGRATION_DECISIONS C26).
+    /// Every test starts here (MIGRATION_PLAN C26).
     [TestHook("RearViewCamera.arena")]
     static string Arena() { return TestArena.MovePlayer(); }
 

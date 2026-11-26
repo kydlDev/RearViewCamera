@@ -27,16 +27,22 @@
       "contains": "com.kydldev.RearViewCamera"
     },
     {
-      "do": "hook",
+      "do": "check",
+      "check": "hook",
       "name": "kc.hubTabCount",
       "args": {
         "mod": "com.kydldev.RearViewCamera"
       },
-      "min": 1
+      "min": 1,
+      "label": "kc.hubTabCount within its limits"
     },
     {
       "do": "hook",
       "name": "kc.hubClose"
+    },
+    {
+      "do": "console",
+      "command": "killall"
     }
   ],
   "asserts": [

@@ -5,6 +5,7 @@ using RearViewCamera.Logic;
 using RearViewCamera.Rendering;
 using RearViewCamera.Ui;
 using UnityEngine;
+using RearViewCamera.Core;
 
 namespace RearViewCamera;
 
@@ -60,13 +61,13 @@ internal static class RearViewController
         {
             KeepCoreWindowsOnTop();
             TickNotice();
-            if (_disabledForSession) return _shown;
-            return TickInner();
+            if (_disabledForSession) { var returnedAt65 = _shown; if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.Tick:65", 2d)) ModLog.Every("RearViewController.Tick:65", 2d, $"RearViewController.Tick: returns {returnedAt65} (line 65)"); return returnedAt65; }
+            { var returnedAt66 = TickInner(); if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.Tick:66", 2d)) ModLog.Every("RearViewController.Tick:66", 2d, $"RearViewController.Tick: returns {returnedAt66} (line 66)"); return returnedAt66; }
         }
         catch (System.Exception e)   // last-resort net: any failure must not repeat every frame (R4)
         {
             StepDown("Update", e);
-            return _shown;
+            { var returnedAt71 = _shown; if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.Tick:71", 2d)) ModLog.Every("RearViewController.Tick:71", 2d, $"RearViewController.Tick: returns {returnedAt71} (line 71)"); return returnedAt71; }
         }
     }
 
@@ -79,16 +80,16 @@ internal static class RearViewController
             _notice.Hide();
             _noticeUntil = 0f;
         }
-        if (Player.m_localPlayer == null || !ModSettings.On) return;
+        if (Player.m_localPlayer == null || !ModSettings.On) { if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.TickNotice:84", 2d)) ModLog.Every("RearViewController.TickNotice:84", 2d, $"RearViewController.TickNotice: returns (line 84) - when Player.m_localPlayer == null || !ModSettings.On: Player.m_localPlayer={(Player.m_localPlayer)}, ModSettings.On={(ModSettings.On)}"); return; }
         KeyCode small = ModSettings.SmallCameraKey.Value, full = ModSettings.FullScreenKey.Value;
         KeyCode pressed = KeyPressed(small) ? small : KeyPressed(full) ? full : KeyCode.None;
-        if (pressed == KeyCode.None) return;
+        if (pressed == KeyCode.None) { if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.TickNotice:87", 2d)) ModLog.Every("RearViewController.TickNotice:87", 2d, $"RearViewController.TickNotice: returns (line 87) - when pressed == KeyCode.None: pressed={(pressed)}, KeyCode.None={(KeyCode.None)}"); return; }
         string text = _disabledForSession ? Loc.T("rearviewcamera_notice_session_off") : Keys.NoticeFor(pressed);
-        if (text == null) return;
+        if (text == null) { if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.TickNotice:89", 2d)) ModLog.Every("RearViewController.TickNotice:89", 2d, $"RearViewController.TickNotice: returns (line 89) - when text == null: text={(text)}"); return; }
         if (_notice == null || _notice.Element.panel == null)
         {
             var root = UiKit.Root;
-            if (root == null) return;
+            if (root == null) { if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.TickNotice:93", 2d)) ModLog.Every("RearViewController.TickNotice:93", 2d, $"RearViewController.TickNotice: returns (line 93) - when root == null: root={(root)}"); return; }
             _notice = RearViewNoticeView.Build();
             root.Add(_notice.Element);
         }
@@ -147,21 +148,21 @@ internal static class RearViewController
             _lastOffReason = offReason;
         }
         Show(wanted);
-        return _shown;
+        { var returnedAt152 = _shown; if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.TickInner:152", 2d)) ModLog.Every("RearViewController.TickInner:152", 2d, $"RearViewController.TickInner: returns {returnedAt152} (line 152)"); return returnedAt152; }
     }
 
     /// Every frame after Update (Plugin.LateUpdate), behind the safety net. Expected outcome: returns whether a frame was rendered now.
     internal static bool LateTick()
     {
-        if (_disabledForSession) return !_disabledForSession;
+        if (_disabledForSession) { var returnedAt159 = !_disabledForSession; if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.LateTick:159", 2d)) ModLog.Every("RearViewController.LateTick:159", 2d, $"RearViewController.LateTick: returns {returnedAt159} (line 159)"); return returnedAt159; }
         try
         {
-            return LateTickInner();
+            { var returnedAt162 = LateTickInner(); if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.LateTick:162", 2d)) ModLog.Every("RearViewController.LateTick:162", 2d, $"RearViewController.LateTick: returns {returnedAt162} (line 162)"); return returnedAt162; }
         }
         catch (System.Exception e)   // last-resort net, see Tick
         {
             StepDown("LateUpdate", e);
-            return _disabledForSession;
+            { var returnedAt167 = _disabledForSession; if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.LateTick:167", 2d)) ModLog.Every("RearViewController.LateTick:167", 2d, $"RearViewController.LateTick: returns {returnedAt167} (line 167)"); return returnedAt167; }
         }
     }
 
@@ -180,20 +181,20 @@ internal static class RearViewController
         string message;
         if (Renderer.Quality == RenderQuality.Full) { Renderer.Quality = RenderQuality.NoGrading; message = Loc.T("rearviewcamera_msg_stepdown", "no colour grading"); }
         else if (Renderer.Quality == RenderQuality.NoGrading) { Renderer.Quality = RenderQuality.Plain; message = Loc.T("rearviewcamera_msg_stepdown", "a plain camera"); }
-        else { _disabledForSession = true; message = Loc.T("rearviewcamera_msg_off"); ModLog.Error("Controller: rear view switched off for this session (errors at every quality level)"); }
+        else { _disabledForSession = true; message = Loc.T("rearviewcamera_msg_off"); ModLog.Error($"Controller: rear view switched off for this session (errors at every quality level; last at {where}: {e.GetType().FullName})"); }
         if (MessageHud.instance != null) MessageHud.instance.ShowMessage(MessageHud.MessageType.TopLeft, message);
     }
 
     static bool LateTickInner()
     {
-        if (_shown == RearViewMode.Off) return _shown != RearViewMode.Off;      // never render what nobody sees (D-029)
+        if (_shown == RearViewMode.Off) { var returnedAt192 = _shown != RearViewMode.Off; if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.LateTickInner:192", 2d)) ModLog.Every("RearViewController.LateTickInner:192", 2d, $"RearViewController.LateTickInner: returns {returnedAt192} (line 192)"); return returnedAt192; }      // never render what nobody sees (D-029)
         bool paused = ScreenState.Paused();
         if (paused != _wasPaused)
         {
             ModLog.Verbose("Controller: game " + (paused ? "paused - keeping the last frame, no new renders" : "unpaused - rendering again"));
             _wasPaused = paused;
         }
-        if (paused) return !paused;
+        if (paused) { var returnedAt199 = !paused; if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.LateTickInner:199", 2d)) ModLog.Every("RearViewController.LateTickInner:199", 2d, $"RearViewController.LateTickInner: returns {returnedAt199} (line 199)"); return returnedAt199; }
         bool rendered = Renderer.RenderIfDue();
         if (Time.unscaledTime >= _nextDiagnostic)
         {
@@ -203,25 +204,27 @@ internal static class RearViewController
                 + (_shown == RearViewMode.Small ? "window " + _lastRect + ", " : "") + "screen " + Screen.width + "x" + Screen.height
                 + ", toggle " + (Logic.ToggleOn ? "on" : "off") + ", block " + _lastBlock + ", animal lift " + Renderer.Lift.ToString("F2") + " m");
         }
-        return rendered;
+        { var returnedAt209 = rendered; if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.LateTickInner:209", 2d)) ModLog.Every("RearViewController.LateTickInner:209", 2d, $"RearViewController.LateTickInner: returns {returnedAt209} (line 209)"); return returnedAt209; }
     }
 
     /// Frees everything (Plugin.OnDestroy). Expected outcome: returns whether nothing is shown afterwards.
     internal static bool Shutdown()
     {
         Show(RearViewMode.Off);
-        ModLog.Verbose("Controller: shut down");
-        return _shown == RearViewMode.Off && !Renderer.IsCreated;
+        bool off = _shown == RearViewMode.Off && !Renderer.IsCreated;
+        ModLog.Verbose($"Controller: shut down - shown={_shown}, renderer created={Renderer.IsCreated}");
+        return off;
     }
 
     /// null = the rear view may be shown; otherwise why not.
     static string OffReason()
     {
-        if (!ModSettings.On) return "EnableMod is off";
+        if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.OffReason", 2d)) ModLog.Every("RearViewController.OffReason", 2d, $"RearViewController.OffReason() - mod on={ModSettings.On}, player={(Player.m_localPlayer != null)}");
+        if (!ModSettings.On) { if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.OffReason:224", 2d)) ModLog.Every("RearViewController.OffReason:224", 2d, $"RearViewController.OffReason: returns \"EnableMod is off\" (line 224) - on={ModSettings.On}"); return "EnableMod is off"; }
         Player p = Player.m_localPlayer;
-        if (p == null) return "no local player";
-        if (p.IsDead()) return "player is dead";
-        return null;
+        if (p == null) { if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.OffReason:226", 2d)) ModLog.Every("RearViewController.OffReason:226", 2d, $"RearViewController.OffReason: returns \"no local player\" (line 226) - player={(p != null)}"); return "no local player"; }
+        if (p.IsDead()) { if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.OffReason:227", 2d)) ModLog.Every("RearViewController.OffReason:227", 2d, $"RearViewController.OffReason: returns \"player is dead\" (line 227) - dead={p.IsDead()}"); return "player is dead"; }
+        { if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.OffReason:228", 2d)) ModLog.Every("RearViewController.OffReason:228", 2d, $"RearViewController.OffReason: returns null (line 228) - may show (player '{p.GetPlayerName()}')"); return null; }
     }
 
     static void Show(RearViewMode mode)
@@ -232,9 +235,9 @@ internal static class RearViewController
             if (_hud != null) _hud.Hide();
             Renderer.Release();
             _shown = RearViewMode.Off;
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.Show:239", 2d)) ModLog.Every("RearViewController.Show:239", 2d, $"RearViewController.Show: returns (line 239) - inputs (mode={mode})"); return; }
         }
-        if (!EnsureHud()) { _shown = RearViewMode.Off; return; }
+        if (!EnsureHud()) { _shown = RearViewMode.Off; { if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.Show:241", 2d)) ModLog.Every("RearViewController.Show:241", 2d, $"RearViewController.Show: returns (line 241) - inputs (mode={mode})"); return; } }
 
         float toPanel = PanelUnitsPerPixel();
         bool mirror = ModSettings.MirrorImage.Value;
@@ -242,7 +245,7 @@ internal static class RearViewController
         {
             HudRect r = PlaceSmall();
             float scale = ModSettings.SmallRenderScale.Value;
-            if (!Renderer.Ensure(Mathf.RoundToInt(r.Width * scale), Mathf.RoundToInt(r.Height * scale))) { _hud.Hide(); return; }
+            if (!Renderer.Ensure(Mathf.RoundToInt(r.Width * scale), Mathf.RoundToInt(r.Height * scale))) { _hud.Hide(); { if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.Show:249", 2d)) ModLog.Every("RearViewController.Show:249", 2d, $"RearViewController.Show: returns (line 249) - inputs (mode={mode})"); return; } }
             _hud.ShowSmall(Renderer.Texture, r.X * toPanel, r.Y * toPanel, r.Width * toPanel, r.Height * toPanel, ModSettings.BorderWidth.Value * toPanel, mirror);
         }
         else
@@ -261,7 +264,7 @@ internal static class RearViewController
     static bool EnsureHud()
     {
         if (_hud == null || _hud.Element.panel == null) AddHud();
-        return _hud != null && _hud.Element.panel != null;
+        { var returnedAt269 = _hud != null && _hud.Element.panel != null; if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.EnsureHud:269", 2d)) ModLog.Every("RearViewController.EnsureHud:269", 2d, $"RearViewController.EnsureHud: returns {returnedAt269} (line 269)"); return returnedAt269; }
     }
 
     static void AddHud()
@@ -269,7 +272,7 @@ internal static class RearViewController
         var root = UiKit.Root;
         if (root == null)
         {
-            ModLog.Warn("Controller: UI Toolkit panel not available, the rear view cannot be shown");
+            ModLog.Warn($"Controller: UI Toolkit panel not available (root={(root != null)}), the rear view cannot be shown");
             return;
         }
         _hud = RearViewHudView.Build();
@@ -281,14 +284,14 @@ internal static class RearViewController
     static float PanelUnitsPerPixel()
     {
         float rootHeight = UiKit.Root != null ? UiKit.Root.layout.height : 0f;
-        if (rootHeight > 1f && !float.IsNaN(rootHeight)) return rootHeight / Screen.height;
-        return 1080f / Mathf.Max(1, Screen.height);
+        if (rootHeight > 1f && !float.IsNaN(rootHeight)) { var returnedAt290 = rootHeight / Screen.height; if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.PanelUnitsPerPixel:290", 2d)) ModLog.Every("RearViewController.PanelUnitsPerPixel:290", 2d, $"RearViewController.PanelUnitsPerPixel: returns {returnedAt290} (line 290)"); return returnedAt290; }
+        { var returnedAt291 = 1080f / Mathf.Max(1, Screen.height); if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.PanelUnitsPerPixel:291", 2d)) ModLog.Every("RearViewController.PanelUnitsPerPixel:291", 2d, $"RearViewController.PanelUnitsPerPixel: returns {returnedAt291} (line 291)"); return returnedAt291; }
     }
 
     static HudRect PlaceSmall()
     {
         // D-026 / T-G006: the large map hides the minimap; keep the window where it was instead of jumping to the corner fallback
-        if (ScreenState.MapOpen() && _lastRect.UnderMinimap) return _lastRect;
+        if (ScreenState.MapOpen() && _lastRect.UnderMinimap) { var returnedAt297 = _lastRect; if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.PlaceSmall:297", 2d)) ModLog.Every("RearViewController.PlaceSmall:297", 2d, $"RearViewController.PlaceSmall: returns {returnedAt297} (line 297)"); return returnedAt297; }
         bool found = TryMinimapEdges(out float right, out float bottom);
         StatusIconPlacement placement = ModSettings.StatusEffects.Value;
         bool icons = Probe.TryStatusIcons(out HudRect iconRect);
@@ -303,7 +306,7 @@ internal static class RearViewController
             ModLog.Check("Controller: small window width", r.Width, Mathf.Round(SmallCameraLayout.ClampHeight(ModSettings.SmallHeight.Value) * 16f / 9f), 0.5, "px");
             _lastRect = r;
         }
-        return r;
+        { var returnedAt312 = r; if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.PlaceSmall:312", 2d)) ModLog.Every("RearViewController.PlaceSmall:312", 2d, $"RearViewController.PlaceSmall: returns {returnedAt312} (line 312)"); return returnedAt312; }
     }
 
     static bool _coreOpenLast;
@@ -316,7 +319,7 @@ internal static class RearViewController
     static void KeepCoreWindowsOnTop()
     {
         bool open = CoreWindowOpen();
-        if (open == _coreOpenLast) return;
+        if (open == _coreOpenLast) { if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.KeepCoreWindowsOnTop:325", 2d)) ModLog.Every("RearViewController.KeepCoreWindowsOnTop:325", 2d, $"RearViewController.KeepCoreWindowsOnTop: returns (line 325) - when open == _coreOpenLast: open={(open)}, _coreOpenLast={(_coreOpenLast)}"); return; }
         _coreOpenLast = open;
         if (open && UiKit.Settings != null && _panelOrder != PanelOrderAboveHud)
         {
@@ -336,11 +339,11 @@ internal static class RearViewController
             if (Probe.TryHudCanvasOrder(out int hudOrder)) wanted = hudOrder - 1;
             else if (!_behindWarned)
             {
-                ModLog.Warn("Controller: StatusEffects = Behind needs the game's HUD on a Screen Space - Overlay canvas; it is not, so the camera stays on top");
+                ModLog.Warn($"Controller: StatusEffects = Behind needs the game's HUD on a Screen Space - Overlay canvas; it is not (placement {placement}), so the camera stays on top");
                 _behindWarned = true;
             }
         }
-        if (wanted == _panelOrder || UiKit.Settings == null) return;
+        if (wanted == _panelOrder || UiKit.Settings == null) { if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.ApplyLayer:349", 2d)) ModLog.Every("RearViewController.ApplyLayer:349", 2d, $"RearViewController.ApplyLayer: returns (line 349) - inputs (placement={placement})"); return; }
         ModLog.Verbose("Controller: panel sorting order " + _panelOrder + " -> " + wanted + " (StatusEffects " + placement + ")");
         UiKit.Settings.sortingOrder = wanted;
         _panelOrder = wanted;
@@ -363,13 +366,13 @@ internal static class RearViewController
                 ModLog.Verbose("Controller: minimap " + (_mapRect != null ? _mapRect.name : "rect not found") + ", canvas " + (_mapCanvas != null ? _mapCanvas.name + " " + _mapCanvas.renderMode : "none"));
             }
         }
-        if (_mapRect == null || !_mapRect.gameObject.activeInHierarchy) return _mapRect != null && _mapRect.gameObject.activeInHierarchy;
+        if (_mapRect == null || !_mapRect.gameObject.activeInHierarchy) { var returnedAt372 = _mapRect != null && _mapRect.gameObject.activeInHierarchy; if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.TryMinimapEdges:372", 2d)) ModLog.Every("RearViewController.TryMinimapEdges:372", 2d, $"RearViewController.TryMinimapEdges: returns {returnedAt372} (line 372)"); return returnedAt372; }
         Camera cam = _mapCanvas != null && _mapCanvas.renderMode != RenderMode.ScreenSpaceOverlay ? _mapCanvas.worldCamera : null;
         _mapRect.GetWorldCorners(Corners);                 // 0 bottom-left, 1 top-left, 2 top-right, 3 bottom-right
         Vector2 br = RectTransformUtility.WorldToScreenPoint(cam, Corners[3]);
         right = br.x;
         bottom = Screen.height - br.y;
-        return right > 0f && bottom > 0f;
+        { var returnedAt378 = right > 0f && bottom > 0f; if (RuleLog.IsOn() && ModLog.IsDue("RearViewController.TryMinimapEdges:378", 2d)) ModLog.Every("RearViewController.TryMinimapEdges:378", 2d, $"RearViewController.TryMinimapEdges: returns {returnedAt378} (line 378)"); return returnedAt378; }
     }
 
     static bool KeyHeld(KeyCode key) { return key != KeyCode.None && ZInput.GetKey(key, true); }

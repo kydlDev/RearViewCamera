@@ -13,7 +13,7 @@ internal sealed class RearViewFeature : IFeature
     internal static bool Running { get; private set; }
     public string Id { get { return FeatureId; } }
     public bool IsEnabled() { return ModSettings.On; }
-    public bool Start() { Running = true; ModLog.Verbose("RearViewFeature: started"); return Running; }
+    public bool Start() { Running = true; ModLog.Verbose($"RearViewFeature: started - running={Running}"); return Running; }
     public bool Stop()
     {
         Running = false;

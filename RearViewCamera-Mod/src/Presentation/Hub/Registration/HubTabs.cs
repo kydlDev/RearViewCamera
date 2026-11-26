@@ -1,9 +1,10 @@
 using BepInEx.Configuration;
 using KydlCore.Common;
+using RearViewCamera.Core;
 
 namespace RearViewCamera.Presentation.Hub.Registration;
 
-/// <summary>What RearViewCamera declares to the KY hub (F6, MIGRATION_DECISIONS B11): its title and its settings tab.</summary>
+/// <summary>What RearViewCamera declares to the KY hub (F6, MIGRATION_PLAN B11): its title and its settings tab.</summary>
 internal static class HubTabs
 {
     internal const string SettingsId = "settings";
@@ -19,6 +20,6 @@ internal static class HubTabs
     internal static bool UnregisterModPage()
     {
         global::KydlCore.Features.Hub.Contracts.KyHub.RemoveTab(Plugin.ModGuid, SettingsId);
-        return !global::KydlCore.Features.Hub.Contracts.KyHub.HasTab(Plugin.ModGuid, SettingsId);
+        { var returnedAt24 = !global::KydlCore.Features.Hub.Contracts.KyHub.HasTab(Plugin.ModGuid, SettingsId); if (RuleLog.IsOn()) ModLog.Verbose($"HubTabs.UnregisterModPage: returns {returnedAt24} (line 24)"); return returnedAt24; }
     }
 }
