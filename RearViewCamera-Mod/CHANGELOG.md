@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.2
+
+- Changed: needs KydlCore 1.2.0 or newer and no longer needs Jotunn; the version check with a server that also has the mod goes through KydlCore.
+- Changed: the debug log (`[DebugLog] Enable`) shows the values behind every step, and every error names its exception; per-frame lines are throttled, so the game does not slow down.
+- New: FAQ files (how-to, troubleshooting, bug reports); the README is shorter.
+- Not tested in game.
+
 ## 2.0.1
 
 - Changed: the menus of this mod take their text sizes, text colours and font from KydlCore. Needs KydlCore 1.1.1 or newer.

@@ -2,10 +2,11 @@ using System.IO;
 using System.Reflection;
 using BepInEx;
 using HarmonyLib;
-using Jotunn.Utils;
 using KydlCore.Common;
+using RearViewCamera.Configuration;
 using RearViewCamera.Ui;
 using UnityEngine;
+using RearViewCamera.Core;
 
 namespace RearViewCamera;
 
@@ -15,16 +16,14 @@ namespace RearViewCamera;
 /// Entry point. Order in Awake matters: log first, then the config (player settings), then text, then everything that uses them.
 /// </summary>
 [BepInPlugin(ModGuid, ModName, ModVersion)]
-[BepInDependency(Jotunn.Main.ModGuid)]
-[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.1.1")]     // the UI (panel, input lock, KY hub): manifest KydlDev-KydlCore-1.1.1, same version
-// client-only (D-004, D-020): joins servers without it; the same exact version when the server has it too (MIGRATION_DECISIONS network rule)
-[NetworkCompatibility(CompatibilityLevel.VersionCheckOnly, VersionStrictness.Patch)]
+[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.0")]     // the UI (panel, input lock, KY hub): manifest KydlDev-KydlCore-1.1.3, same version
+// Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, ClientOnly; no Jotunn - MIGRATION_PLAN part 0).
 public class Plugin : BaseUnityPlugin
 {
     // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG heading (tests check it).
     public const string ModGuid = "com.kydldev.RearViewCamera";
     public const string ModName = "RearViewCamera";
-    public const string ModVersion = "2.0.1";
+    public const string ModVersion = "2.0.2";
     public const string BundleName = "rearviewcamera";
 
     internal static Plugin Instance;
@@ -41,6 +40,9 @@ public class Plugin : BaseUnityPlugin
 
         // 2.0.0: KydlCore owns the UI root, the log sinks of the UI kit and the input lock - this mod sets none of them
         ModSettings.Bind(Config);
+        int adminShared = ModSync.ShareAdminOnly(Config);     // network check + server-decided settings (KydlCore KyNetwork)
+        RearViewCamera.Core.RuleLog.Sink = ModLog.Verbose;   // the pure code logs through ModLog (PROJECT_RULES 8, KydlCore D-103)
+        RearViewCamera.Core.RuleLog.DebugOn = () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value;
         _cfgWatcher = new ConfigReloader(Config);
         Loc.Register(UiText.En);
 
@@ -79,12 +81,14 @@ public class Plugin : BaseUnityPlugin
 
     void Update()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Update", 2d)) ModLog.Every("Plugin.Update", 2d, $"Plugin.Update() - watcher={(_cfgWatcher != null)}");
         if (_cfgWatcher != null) _cfgWatcher.Tick();
         RearViewController.Tick();       // also handles EnableMod off (hides and frees everything)
     }
 
     void LateUpdate()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("Plugin.LateUpdate", 2d)) ModLog.Every("Plugin.LateUpdate", 2d, $"Plugin.LateUpdate() - debug={ModSettings.On}");
         RearViewController.LateTick();
     }
 
@@ -93,6 +97,6 @@ public class Plugin : BaseUnityPlugin
         if (_cfgWatcher != null) { _cfgWatcher.Dispose(); _cfgWatcher = null; }
         if (_installer != null) { _installer.Uninstall(); _installer = null; }
         RearViewController.Shutdown();
-        ModLog.Verbose("Plugin: destroyed");
+        ModLog.Verbose($"Plugin: destroyed ({ModGuid} {ModVersion})");
     }
 }

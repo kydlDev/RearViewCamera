@@ -1,4 +1,5 @@
 using System;
+using RearViewCamera.Core;
 
 namespace RearViewCamera.Logic;
 
@@ -28,10 +29,11 @@ internal static class KeyConflict
     /// Expected outcome: the state, with <paramref name="used"/> set accordingly.
     internal static KeyState Resolve(int configured, int backup, Func<int, bool> taken, out int used)
     {
-        if (configured == 0) { used = 0; return KeyState.Unbound; }
-        if (!taken(configured)) { used = configured; return KeyState.Free; }
-        if (!taken(backup)) { used = backup; return KeyState.Backup; }
+        if (RuleLog.IsOn()) RuleLog.Every("KeyConflict.Resolve", 2d, $"KeyConflict.Resolve(configured={configured}, backup={backup}, taken={taken})");
+        if (configured == 0) { used = 0; { var returnedAt33 = KeyState.Unbound; if (RuleLog.IsOn()) RuleLog.Every("KeyConflict.Resolve:33", 2d, $"KeyConflict.Resolve: returns {returnedAt33} (line 33)"); return returnedAt33; } }
+        if (!taken(configured)) { used = configured; { var returnedAt34 = KeyState.Free; if (RuleLog.IsOn()) RuleLog.Every("KeyConflict.Resolve:34", 2d, $"KeyConflict.Resolve: returns {returnedAt34} (line 34)"); return returnedAt34; } }
+        if (!taken(backup)) { used = backup; { var returnedAt35 = KeyState.Backup; if (RuleLog.IsOn()) RuleLog.Every("KeyConflict.Resolve:35", 2d, $"KeyConflict.Resolve: returns {returnedAt35} (line 35)"); return returnedAt35; } }
         used = 0;
-        return KeyState.Off;
+        { var returnedAt37 = KeyState.Off; if (RuleLog.IsOn()) RuleLog.Every("KeyConflict.Resolve:37", 2d, $"KeyConflict.Resolve: returns {returnedAt37} (line 37)"); return returnedAt37; }
     }
 }

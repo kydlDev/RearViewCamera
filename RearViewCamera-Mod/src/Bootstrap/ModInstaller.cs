@@ -3,6 +3,7 @@ using KydlCore.Common;
 using KydlCore.Core;
 using RearViewCamera.Features.RearView.Infrastructure;
 using RearViewCamera.Presentation.Hub.Registration;
+using RearViewCamera.Core;
 
 namespace RearViewCamera.Bootstrap;
 
@@ -35,6 +36,6 @@ internal sealed class ModInstaller
         OperationResponse<int> r = Features.StopAll();
         bool gone = HubTabs.UnregisterModPage();
         if (Current == this) Current = null;
-        return r.IsSuccess && gone;
+        { var returnedAt40 = r.IsSuccess && gone; if (RuleLog.IsOn()) ModLog.Verbose($"ModInstaller.Uninstall: returns {returnedAt40} (line 40)"); return returnedAt40; }
     }
 }

@@ -3,7 +3,7 @@
 See what is coming from behind - and dodge it. A small live rear-view window sits under your minimap, and holding one key shows the
 view behind you on the whole screen. Your character keeps facing forward the whole time.
 
-Client-only: install it on your own game; servers and other players do not need it. Needs the **KydlCore** mod (the shared UI: panel, input lock, KY hub with all settings on F6).
+Client-only: install it on your own game; servers and other players do not need it. Needs the **KydlCore 1.2.0** mod (no Jotunn; the shared UI: panel, input lock, KY hub with all settings on F6).
 
 ## Features
 - **Small rear view** under the minimap (16:9, 640x360 to 960x540 screen pixels, default 800x450), shown with a toggle or while a key is held.
@@ -30,7 +30,7 @@ Client-only: install it on your own game; servers and other players do not need 
 
 | Section | Setting | Default | What it does |
 |---------|---------|---------|--------------|
-| General | EnableAll | true | Switches the whole mod on / off |
+| General | Enable Mod | true | Switches the whole mod on / off |
 | Controls | SmallCameraKey | N | Key for the small rear view |
 | Controls | SmallCameraKeyMode | Toggle | Toggle or Hold |
 | Controls | FullScreenKey | J | Hold for the full-screen rear view |
@@ -45,12 +45,15 @@ Client-only: install it on your own game; servers and other players do not need 
 | DebugLog | Enable | false | Detailed lines in the BepInEx log for bug reports |
 
 ## Multiplayer
-Client-only: nothing is synced, and the server and other players do not need the mod. If the server has it too, both must have exactly the same version.
+Client-only: the server and other players do not need it. When both sides have it, the versions must be equal (checked through KydlCore).
 
-## Notes
-- If the rear view runs into repeated errors it first drops the colour grading, then uses a plain camera, and finally switches itself
-  off until the game is restarted. A note on the left tells you when you press the key.
-- Text from other mods drawn under the minimap may overlap the small window; move it with OffsetX / OffsetY.
+## Questions
+Troubleshooting, how-to and bug-report answers are in the FAQ files (`faq/`, shown on Hexium).
 
-## Bug reports
-Turn on `[DebugLog] Enable`, reproduce the problem, and attach `BepInEx/LogOutput.log`.
+---
+
+![KydlDev](https://raw.githubusercontent.com/kydlDev/.github/main/branding/KydlDev-banner-960x240.png)
+
+## Get help and stay in touch
+Questions, bug reports, ideas or mod requests? Come say hi in the **KydlDev Discord**: **https://discord.gg/tX2CcTNC4W**
+Everyone is welcome, and it is the quickest way to reach me. Source code and issues: https://github.com/kydlDev

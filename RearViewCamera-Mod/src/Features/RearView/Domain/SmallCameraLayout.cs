@@ -1,4 +1,5 @@
 using System;
+using RearViewCamera.Core;
 
 namespace RearViewCamera.Logic;
 
@@ -18,11 +19,13 @@ internal struct HudRect
 
     internal bool SameAs(HudRect o)
     {
-        return Math.Abs(X - o.X) < 0.5f && Math.Abs(Y - o.Y) < 0.5f && Math.Abs(Width - o.Width) < 0.5f && Math.Abs(Height - o.Height) < 0.5f;
+        if (RuleLog.IsOn()) RuleLog.Every("HudRect.SameAs", 2d, $"HudRect.SameAs(o={o})");
+        { var returnedAt23 = Math.Abs(X - o.X) < 0.5f && Math.Abs(Y - o.Y) < 0.5f && Math.Abs(Width - o.Width) < 0.5f && Math.Abs(Height - o.Height) < 0.5f; if (RuleLog.IsOn()) RuleLog.Every("HudRect.SameAs:23", 2d, $"HudRect.SameAs: returns {returnedAt23} (line 23)"); return returnedAt23; }
     }
 
     public override string ToString()
     {
+        if (RuleLog.IsOn()) RuleLog.Every("HudRect.ToString", 2d, $"HudRect.ToString() - {Width:F0}x{Height:F0} at ({X:F0}, {Y:F0})");
         return Width.ToString("F0") + "x" + Height.ToString("F0") + " px at (" + X.ToString("F0") + ", " + Y.ToString("F0") + ")"
             + (UnderMinimap ? " under the minimap" : " top-right (no minimap)") + (UnderIcons ? ", below the status icons" : "") + (Clamped ? ", pushed inside the screen" : "");
     }
@@ -45,6 +48,7 @@ internal readonly struct MinimapAnchor
     /// <param name="margin">Distance to the top / right screen edge when there is no minimap, px.</param>
     internal MinimapAnchor(float? right, float? bottom, float gap, float margin)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("MinimapAnchor.MinimapAnchor", 2d, $"MinimapAnchor.MinimapAnchor(right={right}, bottom={bottom}, gap={gap}, margin={margin})");
         Right = right; Bottom = bottom; Gap = gap; Margin = margin;
     }
     internal float? Right { get; }
@@ -66,13 +70,15 @@ internal static class SmallCameraLayout
     /// Expected outcome: the height inside 360..540.
     internal static int ClampHeight(int height)
     {
-        return Math.Max(MinHeight, Math.Min(MaxHeight, height));
+        if (RuleLog.IsOn()) RuleLog.Every("SmallCameraLayout.ClampHeight", 2d, $"SmallCameraLayout.ClampHeight(height={height})");
+        { var returnedAt74 = Math.Max(MinHeight, Math.Min(MaxHeight, height)); if (RuleLog.IsOn()) RuleLog.Every("SmallCameraLayout.ClampHeight:74", 2d, $"SmallCameraLayout.ClampHeight: returns {returnedAt74} (line 74)"); return returnedAt74; }
     }
 
     /// 16:9 width for a (clamped) height, in whole pixels.
     internal static int WidthFor(int height)
     {
-        return (int)Math.Round(ClampHeight(height) * 16.0 / 9.0);
+        if (RuleLog.IsOn()) RuleLog.Verbose($"SmallCameraLayout.WidthFor(height={height})");
+        { var returnedAt81 = (int)Math.Round(ClampHeight(height) * 16.0 / 9.0); if (RuleLog.IsOn()) RuleLog.Verbose($"SmallCameraLayout.WidthFor: returns {returnedAt81} (line 81)"); return returnedAt81; }
     }
 
     /// <param name="screen">Screen size in px.</param>
@@ -119,7 +125,8 @@ internal static class SmallCameraLayout
 
     static float Clamp(float v, float min, float max)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"SmallCameraLayout.Clamp(v={v}, min={min}, max={max})");
         // Stryker disable once Equality : a value exactly at the bound gives the same number from either branch
-        return v < min ? min : (v > max ? max : v);
+        { var returnedAt130 = v < min ? min : (v > max ? max : v); if (RuleLog.IsOn()) RuleLog.Verbose($"SmallCameraLayout.Clamp: returns {returnedAt130} (line 130)"); return returnedAt130; }
     }
 }
