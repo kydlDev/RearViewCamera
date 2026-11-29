@@ -128,9 +128,9 @@ internal static class RearViewController
             {
                 MapOpen = mapOpen,
                 ScreenHidden = hiding != null,
-                SmallHeld = KeyHeld(Keys.SmallKey),
-                SmallPressed = KeyPressed(Keys.SmallKey),
-                FullHeld = KeyHeld(Keys.FullKey),
+                SmallHeld = KeyHeld(Keys.SmallKey) || ModSettings.SmallCameraPad.Held(),
+                SmallPressed = KeyPressed(Keys.SmallKey) || ModSettings.SmallCameraPad.Down(),
+                FullHeld = KeyHeld(Keys.FullKey) || ModSettings.FullScreenPad.Held(),
                 Blocked = block != BlockReason.None,
                 UiOpeningKey = RearViewInputBlocker.UiOpeningKeyPressed()
             };

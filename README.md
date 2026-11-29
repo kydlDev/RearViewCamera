@@ -24,6 +24,8 @@ Client-only: install it on your own game; servers and other players do not need 
 |-----|---------|--------------|
 | SmallCameraKey | N | Small rear view (Toggle: press on / press off; Hold: while held) |
 | FullScreenKey | J | Full-screen rear view while held |
+| SmallCameraPad | LT + LB + X | Gamepad: small rear view (same mode as the key) |
+| FullScreenPad | LT + LB + B | Gamepad: full-screen rear view while held |
 
 ## Configuration
 `BepInEx/config/com.kydldev.RearViewCamera.cfg` (or Configuration Manager in game):
@@ -34,6 +36,8 @@ Client-only: install it on your own game; servers and other players do not need 
 | Controls | SmallCameraKey | N | Key for the small rear view |
 | Controls | SmallCameraKeyMode | Toggle | Toggle or Hold |
 | Controls | FullScreenKey | J | Hold for the full-screen rear view |
+| Controls | SmallCameraPad | LT + LB + X | Gamepad combo for the small rear view (`None` = off) |
+| Controls | FullScreenPad | LT + LB + B | Gamepad combo, hold for the full-screen rear view (`None` = off) |
 | SmallCamera | Height | 450 | Height in screen pixels, 360 - 540 (width follows at 16:9) |
 | SmallCamera | OffsetX / OffsetY | 0 / 0 | Moves the small window from its place under the minimap, screen pixels |
 | SmallCamera | StatusEffects | Under | Under / Behind / OnTop the status-effect icons |

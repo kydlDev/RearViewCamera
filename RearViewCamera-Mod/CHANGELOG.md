@@ -2,10 +2,24 @@
 
 ## 2.0.2
 
-- Changed: needs KydlCore 1.2.0 or newer and no longer needs Jotunn; the version check with a server that also has the mod goes through KydlCore.
-- Changed: the debug log (`[DebugLog] Enable`) shows the values behind every step, and every error names its exception; per-frame lines are throttled, so the game does not slow down.
-- New: FAQ files (how-to, troubleshooting, bug reports); the README is shorter.
-- Not tested in game.
+### New
+- Gamepad support
+  - Hold LT + LB and press X for the small rear view (same Toggle / Hold mode as the key) or B for the full-screen rear view while held (`[Controls] SmallCameraPad`, `FullScreenPad`, changeable, `None` = off).
+  - Controller support is offered, but it has not been tested with a real controller yet (only with simulated button presses in the test lab).
+
+### Changed
+- Needs KydlCore 1.2.0 or newer and no longer needs Jotunn; the version check with a server that also has the mod goes through KydlCore.
+- Debug log (`[DebugLog] Enable`): shows the values behind every step, and every error names its exception; per-frame lines are throttled, so the game does not slow down.
+
+### Docs
+- FAQ files (how-to, troubleshooting, bug reports, gamepad); the README is shorter and lists the gamepad settings.
+
+### Testing
+- Unit tests: 98 passed. Integration tests: 43 passed.
+- Coverage of the testable code: 100%. Mutation testing (Stryker): 97.6% of the mutants are caught by the tests.
+- Performance benchmarks (BenchmarkDotNet): 5.
+- Static analysis (SonarQube): no Medium or High issues.
+- In game with DrakesTestLab: the full suite of 6 tests per run, run 3 times in a row on the release build, all green (the release requirement).
 
 ## 2.0.1
 
