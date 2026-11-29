@@ -22,6 +22,8 @@ internal static class ModSettings
     public static ConfigEntry<KeyCode> SmallCameraKey;
     public static ConfigEntry<SmallCameraMode> SmallCameraKeyMode;
     public static ConfigEntry<KeyCode> FullScreenKey;
+    /// Gamepad combos (KydlCore D-177): hold LT + LB and press a face button. "None" = off.
+    public static KyPadCombo SmallCameraPad, FullScreenPad;
     // [SmallCamera]
     public static ConfigEntry<int> SmallHeight;
     public static ConfigEntry<int> SmallOffsetX;
@@ -104,6 +106,9 @@ internal static class ModSettings
             "Toggle: press the key to show the small camera, press again to hide it. Hold: the small camera shows only while the key is held.");
         FullScreenKey = c.Bind("Controls", "FullScreenKey", KeyCode.J,
             "Hold this key to see behind you on the whole screen. Your character keeps facing forward. None = no full-screen view.");
+
+        SmallCameraPad = KyPadCombo.Bind(c, "Controls", "SmallCameraPad", "JoyLTrigger+JoyLBumper+JoyButtonX", "Gamepad combo for the small rear-view camera (same as SmallCameraKey, follows SmallCameraKeyMode)");
+        FullScreenPad = KyPadCombo.Bind(c, "Controls", "FullScreenPad", "JoyLTrigger+JoyLBumper+JoyButtonB", "Gamepad combo, hold it to see behind you on the whole screen (same as FullScreenKey)");
 
         SmallHeight = c.Bind("SmallCamera", "Height", SmallCameraLayout.DefaultHeight, new ConfigDescription(
             "Height of the small camera in screen pixels; the width follows at 16:9 (450 = 800x450).",

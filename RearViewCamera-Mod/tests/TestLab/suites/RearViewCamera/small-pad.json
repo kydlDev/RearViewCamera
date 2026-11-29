@@ -1,0 +1,75 @@
+{
+  "name": "small-pad",
+  "description": "KydlCore D-177: the small window on the gamepad - the SmallCameraPad combo (LT + LB + X) shows it, again hides it. Controller support is offered, not tested with a real controller.",
+  "timeout": 60,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "RearViewCamera.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "hook",
+      "name": "RearViewCamera.shown",
+      "expect": "Off"
+    },
+    {
+      "do": "hook",
+      "name": "kc.padCombos",
+      "contains": "Controls/SmallCameraPad",
+      "label": "the combo is bound and listed"
+    },
+    {
+      "do": "hook",
+      "name": "kc.padComboPress",
+      "args": {
+        "id": "Controls/SmallCameraPad"
+      },
+      "contains": "Controls/SmallCameraPad"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "RearViewCamera.shown",
+        "expect": "Small"
+      },
+      "timeout": 5,
+      "label": "the combo shows the small camera"
+    },
+    {
+      "do": "hook",
+      "name": "kc.padComboPress",
+      "args": {
+        "id": "Controls/SmallCameraPad"
+      },
+      "contains": "Controls/SmallCameraPad"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "RearViewCamera.shown",
+        "expect": "Off"
+      },
+      "timeout": 5,
+      "label": "the combo hides it again"
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "RearViewCamera"
+    }
+  ]
+}
