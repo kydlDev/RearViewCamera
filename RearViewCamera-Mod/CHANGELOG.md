@@ -15,11 +15,13 @@
 - FAQ files (how-to, troubleshooting, bug reports, gamepad); the README is shorter and lists the gamepad settings.
 
 ### Testing
-- Unit tests: 98 passed. Integration tests: 43 passed.
+- Unit tests: 98 passed.
+- Integration tests: 43 passed.
 - Coverage of the testable code: 100%. Mutation testing (Stryker): 97.6% of the mutants are caught by the tests.
 - Performance benchmarks (BenchmarkDotNet): 5.
 - Static analysis (SonarQube): no Medium or High issues.
-- In game with DrakesTestLab: the full suite of 6 tests per run, run 3 times in a row on the release build, all green (the release requirement).
+- TestLab tests (in game with DrakesTestLab): the full suite of 6 tests per run, run 3 times in a row on the release build, all green (the release requirement).
+- Visual tests: 0 (the mod has no icons or 3D views of its own to check).
 
 ## 2.0.1
 
