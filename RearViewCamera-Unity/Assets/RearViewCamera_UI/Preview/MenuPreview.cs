@@ -16,7 +16,7 @@ namespace RearViewCamera.Ui
     /// </summary>
     public sealed class MenuPreview : MonoBehaviour
     {
-        const string FontFolder = "Assets/KydlCore.Ui/Preview/GameAssets/";
+        const string FontFolder = "Assets/Kydl.Ui/Preview/GameAssets/";      // where KydlUiSync puts the kit (TargetRelative)
 
         [SerializeField] private bool fullScreen;
         [SerializeField] private bool mirror;
