@@ -8,7 +8,7 @@
   - Controller support is offered, but it has not been tested with a real controller yet (only with simulated button presses in the test lab).
 
 ### Changed
-- Needs KydlCore 1.2.0 or newer and no longer needs Jotunn; the version check with a server that also has the mod goes through KydlCore.
+- Needs KydlCore 1.2.0 or newer; the version check with a server that also has the mod goes through KydlCore.
 - Debug log (`[DebugLog] Enable`): shows the values behind every step, and every error names its exception; per-frame lines are throttled, so the game does not slow down.
 
 ### Docs
