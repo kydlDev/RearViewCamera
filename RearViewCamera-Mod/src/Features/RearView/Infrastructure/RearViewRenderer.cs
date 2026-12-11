@@ -68,7 +68,7 @@ internal sealed class RearViewRenderer
         width = Mathf.Max(16, width);
         height = Mathf.Max(16, height);
         if (_camera != null && _texture != null && _texture.width == width && _texture.height == height && _texture.format == WantedFormat())
-            { var returnedAt71 = IsCreated; if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.Ensure:71", 2d)) ModLog.Every("RearViewRenderer.Ensure:71", 2d, $"RearViewRenderer.Ensure: returns {returnedAt71} (line 71)"); return returnedAt71; }
+            { var ensure = IsCreated; if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.Ensure:71", 2d)) ModLog.Every("RearViewRenderer.Ensure:71", 2d, $"RearViewRenderer.Ensure: returns {ensure} (line 71)"); return ensure; }
         try
         {
             EnsureCamera();
@@ -135,7 +135,7 @@ internal sealed class RearViewRenderer
     {
         Camera game = _quality == RenderQuality.Plain ? null : GameCameraNow();
         bool hdr = game != null && game.allowHDR && SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.ARGBHalf);
-        { var returnedAt139 = hdr ? RenderTextureFormat.ARGBHalf : RenderTextureFormat.ARGB32; if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.WantedFormat:139", 2d)) ModLog.Every("RearViewRenderer.WantedFormat:139", 2d, $"RearViewRenderer.WantedFormat: returns {returnedAt139} (line 139)"); return returnedAt139; }
+        { var wantedFormat = hdr ? RenderTextureFormat.ARGBHalf : RenderTextureFormat.ARGB32; if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.WantedFormat:139", 2d)) ModLog.Every("RearViewRenderer.WantedFormat:139", 2d, $"RearViewRenderer.WantedFormat: returns {wantedFormat} (line 139)"); return wantedFormat; }
     }
 
     /// The game's own camera (GameCamera component), looked up again only when GameCamera.instance changes.
@@ -149,7 +149,7 @@ internal sealed class RearViewRenderer
             _copiedFrom = "";
             ModLog.Verbose("Renderer: game camera " + (_gameCamera != null ? "'" + _gameCamera.name + "'" : "not found (GameCamera.instance " + (owner != null) + ")"));
         }
-        { var returnedAt153 = _gameCamera; if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.GameCameraNow:153", 2d)) ModLog.Every("RearViewRenderer.GameCameraNow:153", 2d, $"RearViewRenderer.GameCameraNow: returns {returnedAt153} (line 153)"); return returnedAt153; }
+        { var gameCameraNow = _gameCamera; if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.GameCameraNow:153", 2d)) ModLog.Every("RearViewRenderer.GameCameraNow:153", 2d, $"RearViewRenderer.GameCameraNow: returns {gameCameraNow} (line 153)"); return gameCameraNow; }
     }
 
     /// T-008 (user: "settings only"): copy the game camera's render settings - HDR, rendering path, view distance, depth textures,
@@ -185,10 +185,10 @@ internal sealed class RearViewRenderer
     /// Renders this frame if the configured interval has passed. Expected outcome: returns whether a frame was rendered now.
     internal bool RenderIfDue()
     {
-        if (_camera == null || _texture == null) { var returnedAt190 = _camera != null && _texture != null; if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.RenderIfDue:190", 2d)) ModLog.Every("RearViewRenderer.RenderIfDue:190", 2d, $"RearViewRenderer.RenderIfDue: returns {returnedAt190} (line 190)"); return returnedAt190; }
-        if (Time.unscaledTime < _nextRenderTime) { var returnedAt191 = _nextRenderTime <= Time.unscaledTime; if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.RenderIfDue:191", 2d)) ModLog.Every("RearViewRenderer.RenderIfDue:191", 2d, $"RearViewRenderer.RenderIfDue: returns {returnedAt191} (line 191)"); return returnedAt191; }
+        if (_camera == null || _texture == null) { var renderIfDue = _camera != null && _texture != null; if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.RenderIfDue:190", 2d)) ModLog.Every("RearViewRenderer.RenderIfDue:190", 2d, $"RearViewRenderer.RenderIfDue: returns {renderIfDue} (line 190)"); return renderIfDue; }
+        if (Time.unscaledTime < _nextRenderTime) { var renderIfDueResult = _nextRenderTime <= Time.unscaledTime; if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.RenderIfDue:191", 2d)) ModLog.Every("RearViewRenderer.RenderIfDue:191", 2d, $"RearViewRenderer.RenderIfDue: returns {renderIfDueResult} (line 191)"); return renderIfDueResult; }
         _nextRenderTime = Time.unscaledTime + 1f / Mathf.Max(1, ModSettings.UpdateFps.Value);
-        { var returnedAt193 = PlaceAndRender(); if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.RenderIfDue:193", 2d)) ModLog.Every("RearViewRenderer.RenderIfDue:193", 2d, $"RearViewRenderer.RenderIfDue: returns {returnedAt193} (line 193)"); return returnedAt193; }
+        { var renderIfDueValue = PlaceAndRender(); if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.RenderIfDue:193", 2d)) ModLog.Every("RearViewRenderer.RenderIfDue:193", 2d, $"RearViewRenderer.RenderIfDue: returns {renderIfDueValue} (line 193)"); return renderIfDueValue; }
     }
 
     /// Puts the camera behind the eye point looking backwards along the look direction and renders once.
@@ -200,7 +200,7 @@ internal sealed class RearViewRenderer
         {
             if (!_warnedNoPlayer) ModLog.Warn($"Renderer: the rear view is shown but there is no local player (camera={(_camera != null)})");
             _warnedNoPlayer = true;
-            { var returnedAt205 = player != null; if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.PlaceAndRender:205", 2d)) ModLog.Every("RearViewRenderer.PlaceAndRender:205", 2d, $"RearViewRenderer.PlaceAndRender: returns {returnedAt205} (line 205)"); return returnedAt205; }
+            { var placeAndRender = player != null; if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.PlaceAndRender:205", 2d)) ModLog.Every("RearViewRenderer.PlaceAndRender:205", 2d, $"RearViewRenderer.PlaceAndRender: returns {placeAndRender} (line 205)"); return placeAndRender; }
         }
         _warnedNoPlayer = false;
 
@@ -228,7 +228,7 @@ internal sealed class RearViewRenderer
         if (_renders == 1)
             ModLog.Verbose("Renderer: first frame rendered at " + position.ToString("F2") + ", eye " + eye.ToString("F2") + ", looking " + (-look).ToString("F2")
                 + ", " + ModSettings.CameraDistance.Value + " m behind, " + ModSettings.CameraHeight.Value + " m up");
-        { var returnedAt233 = _renders > 0; if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.PlaceAndRender:233", 2d)) ModLog.Every("RearViewRenderer.PlaceAndRender:233", 2d, $"RearViewRenderer.PlaceAndRender: returns {returnedAt233} (line 233)"); return returnedAt233; }
+        { var placeAndRenderResult = _renders > 0; if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.PlaceAndRender:233", 2d)) ModLog.Every("RearViewRenderer.PlaceAndRender:233", 2d, $"RearViewRenderer.PlaceAndRender: returns {placeAndRenderResult} (line 233)"); return placeAndRenderResult; }
     }
 
     // Terrain and solid pieces are single-sided: a camera that ends up inside a hill (the player stands with a slope or wall right behind) sees the inside of the ground, i.e. through it
@@ -254,13 +254,13 @@ internal sealed class RearViewRenderer
             float ground = zs.GetGroundHeight(wanted) + GroundClearance;
             if (wanted.y < ground) wanted.y = ground;
         }
-        { var returnedAt259 = wanted; if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.OutOfTerrain:259", 2d)) ModLog.Every("RearViewRenderer.OutOfTerrain:259", 2d, $"RearViewRenderer.OutOfTerrain: returns {returnedAt259} (line 259)"); return returnedAt259; }
+        { var outOfTerrain = wanted; if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.OutOfTerrain:259", 2d)) ModLog.Every("RearViewRenderer.OutOfTerrain:259", 2d, $"RearViewRenderer.OutOfTerrain: returns {outOfTerrain} (line 259)"); return outOfTerrain; }
     }
 
     /// Destroys camera and texture. Expected outcome: returns whether both are gone.
     internal bool Release()
     {
-        if (_camera == null && _texture == null) { var returnedAt265 = !IsCreated; if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.Release:265", 2d)) ModLog.Every("RearViewRenderer.Release:265", 2d, $"RearViewRenderer.Release: returns {returnedAt265} (line 265)"); return returnedAt265; }
+        if (_camera == null && _texture == null) { var release = !IsCreated; if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.Release:265", 2d)) ModLog.Every("RearViewRenderer.Release:265", 2d, $"RearViewRenderer.Release: returns {release} (line 265)"); return release; }
         ReleaseTexture();
         _grading.Detach();
         _lift.Reset();
@@ -271,7 +271,7 @@ internal sealed class RearViewRenderer
         }
         ModLog.Verbose("Renderer: camera and render texture released after " + _renders + " render(s), " + _sameSizeRebuilds + " same-size rebuild(s)");
         _sameSizeRebuilds = 0;
-        { var returnedAt276 = !IsCreated; if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.Release:276", 2d)) ModLog.Every("RearViewRenderer.Release:276", 2d, $"RearViewRenderer.Release: returns {returnedAt276} (line 276)"); return returnedAt276; }
+        { var releaseResult = !IsCreated; if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.Release:276", 2d)) ModLog.Every("RearViewRenderer.Release:276", 2d, $"RearViewRenderer.Release: returns {releaseResult} (line 276)"); return releaseResult; }
     }
 
     void ReleaseTexture()

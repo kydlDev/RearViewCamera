@@ -20,6 +20,6 @@ internal static class HubTabs
     internal static bool UnregisterModPage()
     {
         global::KydlCore.Features.Hub.Contracts.KyHub.RemoveTab(Plugin.ModGuid, SettingsId);
-        { var returnedAt24 = !global::KydlCore.Features.Hub.Contracts.KyHub.HasTab(Plugin.ModGuid, SettingsId); if (RuleLog.IsOn()) ModLog.Verbose($"HubTabs.UnregisterModPage: returns {returnedAt24} (line 24)"); return returnedAt24; }
+        { var unregisterModPage = !global::KydlCore.Features.Hub.Contracts.KyHub.HasTab(Plugin.ModGuid, SettingsId); if (RuleLog.IsOn()) ModLog.Verbose($"HubTabs.UnregisterModPage: returns {unregisterModPage} (line 24)"); return unregisterModPage; }
     }
 }

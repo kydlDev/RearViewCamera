@@ -30,7 +30,7 @@ internal static class OccluderLift
         if (RuleLog.IsOn()) RuleLog.Every("OccluderLift.Toward", 2d, $"OccluderLift.Toward(current={current}, target={target}, speed={speed}, seconds={seconds})");
         float step = Math.Max(0f, speed * seconds);
         // Stryker disable once Equality : a distance of exactly one step lands on the target either way
-        if (Math.Abs(target - current) <= step) { var returnedAt33 = target; if (RuleLog.IsOn()) RuleLog.Every("OccluderLift.Toward:33", 2d, $"OccluderLift.Toward: returns {returnedAt33} (line 33)"); return returnedAt33; }
-        { var returnedAt34 = current + Math.Sign(target - current) * step; if (RuleLog.IsOn()) RuleLog.Every("OccluderLift.Toward:34", 2d, $"OccluderLift.Toward: returns {returnedAt34} (line 34)"); return returnedAt34; }
+        if (Math.Abs(target - current) <= step) { var toward = target; if (RuleLog.IsOn()) RuleLog.Every("OccluderLift.Toward:33", 2d, $"OccluderLift.Toward: returns {toward} (line 33)"); return toward; }
+        { var towardResult = current + Math.Sign(target - current) * step; if (RuleLog.IsOn()) RuleLog.Every("OccluderLift.Toward:34", 2d, $"OccluderLift.Toward: returns {towardResult} (line 34)"); return towardResult; }
     }
 }

@@ -36,11 +36,11 @@ internal sealed class RearViewInputBlocker
     /// Expected outcome: returns the reason the keys are blocked now (None = free).
     internal BlockReason Current()
     {
-        if (Chat.instance != null && Chat.instance.HasFocus()) { var returnedAt40 = BlockReason.Chat; if (RuleLog.IsOn() && ModLog.IsDue("RearViewInputBlocker.Current:40", 2d)) ModLog.Every("RearViewInputBlocker.Current:40", 2d, $"RearViewInputBlocker.Current: returns {returnedAt40} (line 40)"); return returnedAt40; }
-        if (global::Console.IsVisible()) { var returnedAt41 = BlockReason.Console; if (RuleLog.IsOn() && ModLog.IsDue("RearViewInputBlocker.Current:41", 2d)) ModLog.Every("RearViewInputBlocker.Current:41", 2d, $"RearViewInputBlocker.Current: returns {returnedAt41} (line 41)"); return returnedAt41; }
-        if (IsConfigManagerOpen()) { var returnedAt42 = BlockReason.ConfigurationManager; if (RuleLog.IsOn() && ModLog.IsDue("RearViewInputBlocker.Current:42", 2d)) ModLog.Every("RearViewInputBlocker.Current:42", 2d, $"RearViewInputBlocker.Current: returns {returnedAt42} (line 42)"); return returnedAt42; }
-        if (IsTextFieldFocused()) { var returnedAt43 = BlockReason.TextField; if (RuleLog.IsOn() && ModLog.IsDue("RearViewInputBlocker.Current:43", 2d)) ModLog.Every("RearViewInputBlocker.Current:43", 2d, $"RearViewInputBlocker.Current: returns {returnedAt43} (line 43)"); return returnedAt43; }
-        { var returnedAt44 = BlockReason.None; if (RuleLog.IsOn() && ModLog.IsDue("RearViewInputBlocker.Current:44", 2d)) ModLog.Every("RearViewInputBlocker.Current:44", 2d, $"RearViewInputBlocker.Current: returns {returnedAt44} (line 44)"); return returnedAt44; }
+        if (Chat.instance != null && Chat.instance.HasFocus()) { var currentResult = BlockReason.Chat; if (RuleLog.IsOn() && ModLog.IsDue("RearViewInputBlocker.Current:40", 2d)) ModLog.Every("RearViewInputBlocker.Current:40", 2d, $"RearViewInputBlocker.Current: returns {currentResult} (line 40)"); return currentResult; }
+        if (global::Console.IsVisible()) { var currentValue = BlockReason.Console; if (RuleLog.IsOn() && ModLog.IsDue("RearViewInputBlocker.Current:41", 2d)) ModLog.Every("RearViewInputBlocker.Current:41", 2d, $"RearViewInputBlocker.Current: returns {currentValue} (line 41)"); return currentValue; }
+        if (IsConfigManagerOpen()) { var current2 = BlockReason.ConfigurationManager; if (RuleLog.IsOn() && ModLog.IsDue("RearViewInputBlocker.Current:42", 2d)) ModLog.Every("RearViewInputBlocker.Current:42", 2d, $"RearViewInputBlocker.Current: returns {current2} (line 42)"); return current2; }
+        if (IsTextFieldFocused()) { var current3 = BlockReason.TextField; if (RuleLog.IsOn() && ModLog.IsDue("RearViewInputBlocker.Current:43", 2d)) ModLog.Every("RearViewInputBlocker.Current:43", 2d, $"RearViewInputBlocker.Current: returns {current3} (line 43)"); return current3; }
+        { var current4 = BlockReason.None; if (RuleLog.IsOn() && ModLog.IsDue("RearViewInputBlocker.Current:44", 2d)) ModLog.Every("RearViewInputBlocker.Current:44", 2d, $"RearViewInputBlocker.Current: returns {current4} (line 44)"); return current4; }
     }
 
     /// Keys that OPEN chat (Enter), the console (F5, /) or Configuration Manager (F2): on that frame the window does not report
@@ -55,17 +55,17 @@ internal sealed class RearViewInputBlocker
     bool IsConfigManagerOpen()
     {
         ResolveConfigManager();
-        if (_configManager == null || _configWindowProperty == null) { var returnedAt59 = _configManager != null && _configWindowProperty != null; if (RuleLog.IsOn() && ModLog.IsDue("RearViewInputBlocker.IsConfigManagerOpen:59", 2d)) ModLog.Every("RearViewInputBlocker.IsConfigManagerOpen:59", 2d, $"RearViewInputBlocker.IsConfigManagerOpen: returns {returnedAt59} (line 59)"); return returnedAt59; }
+        if (_configManager == null || _configWindowProperty == null) { var isConfigManagerOpen = _configManager != null && _configWindowProperty != null; if (RuleLog.IsOn() && ModLog.IsDue("RearViewInputBlocker.IsConfigManagerOpen:59", 2d)) ModLog.Every("RearViewInputBlocker.IsConfigManagerOpen:59", 2d, $"RearViewInputBlocker.IsConfigManagerOpen: returns {isConfigManagerOpen} (line 59)"); return isConfigManagerOpen; }
         try
         {
             object value = _configWindowProperty.GetValue(_configManager, null);
-            { var returnedAt63 = value is bool open && open; if (RuleLog.IsOn() && ModLog.IsDue("RearViewInputBlocker.IsConfigManagerOpen:63", 2d)) ModLog.Every("RearViewInputBlocker.IsConfigManagerOpen:63", 2d, $"RearViewInputBlocker.IsConfigManagerOpen: returns {returnedAt63} (line 63)"); return returnedAt63; }
+            { var isConfigManagerOpenResult = value is bool open && open; if (RuleLog.IsOn() && ModLog.IsDue("RearViewInputBlocker.IsConfigManagerOpen:63", 2d)) ModLog.Every("RearViewInputBlocker.IsConfigManagerOpen:63", 2d, $"RearViewInputBlocker.IsConfigManagerOpen: returns {isConfigManagerOpenResult} (line 63)"); return isConfigManagerOpenResult; }
         }
         catch (TargetInvocationException e)
         {
             ModLog.Warn("InputBlocker: reading " + _configManager.GetType().FullName + "." + _configWindowProperty.Name + " failed, no longer checked: " + e.InnerException?.Message);
             _configWindowProperty = null;
-            { var returnedAt69 = _configWindowProperty != null; if (RuleLog.IsOn() && ModLog.IsDue("RearViewInputBlocker.IsConfigManagerOpen:69", 2d)) ModLog.Every("RearViewInputBlocker.IsConfigManagerOpen:69", 2d, $"RearViewInputBlocker.IsConfigManagerOpen: returns {returnedAt69} (line 69)"); return returnedAt69; }
+            { var isConfigManagerOpenValue = _configWindowProperty != null; if (RuleLog.IsOn() && ModLog.IsDue("RearViewInputBlocker.IsConfigManagerOpen:69", 2d)) ModLog.Every("RearViewInputBlocker.IsConfigManagerOpen:69", 2d, $"RearViewInputBlocker.IsConfigManagerOpen: returns {isConfigManagerOpenValue} (line 69)"); return isConfigManagerOpenValue; }
         }
     }
 
@@ -101,6 +101,6 @@ internal sealed class RearViewInputBlocker
         bool focused = false;
         if (selected != null && selected.TryGetComponent(out InputField field)) focused = field.isFocused;
         else if (selected != null && selected.TryGetComponent(out TMPro.TMP_InputField tmp)) focused = tmp.isFocused;
-        { var returnedAt106 = focused; if (RuleLog.IsOn() && ModLog.IsDue("RearViewInputBlocker.IsTextFieldFocused:106", 2d)) ModLog.Every("RearViewInputBlocker.IsTextFieldFocused:106", 2d, $"RearViewInputBlocker.IsTextFieldFocused: returns {returnedAt106} (line 106)"); return returnedAt106; }
+        { var isTextFieldFocused = focused; if (RuleLog.IsOn() && ModLog.IsDue("RearViewInputBlocker.IsTextFieldFocused:106", 2d)) ModLog.Every("RearViewInputBlocker.IsTextFieldFocused:106", 2d, $"RearViewInputBlocker.IsTextFieldFocused: returns {isTextFieldFocused} (line 106)"); return isTextFieldFocused; }
     }
 }

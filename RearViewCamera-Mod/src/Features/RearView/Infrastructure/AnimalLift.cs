@@ -76,18 +76,18 @@ internal sealed class AnimalLift
         }
         int m = Physics.OverlapSphereNonAlloc(camera, ModSettings.LiftProbeRadius.Value, Overlaps, _mask, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < m; i++) best = Higher(Overlaps[i], player, best, ref top);
-        { var returnedAt78 = best; if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.FindBlocker:78", 2d)) ModLog.Every("AnimalLift.FindBlocker:78", 2d, $"AnimalLift.FindBlocker: returns {returnedAt78} (line 78)"); return returnedAt78; }
+        { var findBlocker = best; if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.FindBlocker:78", 2d)) ModLog.Every("AnimalLift.FindBlocker:78", 2d, $"AnimalLift.FindBlocker: returns {findBlocker} (line 78)"); return findBlocker; }
     }
 
     static Character Higher(Collider c, Player player, Character best, ref float top)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher", 2d)) ModLog.Every("AnimalLift.Higher", 2d, $"AnimalLift.Higher(c={c}, player={player}, best={best}, top={top})");
-        if (c == null) { var returnedAt84 = best; if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher:84", 2d)) ModLog.Every("AnimalLift.Higher:84", 2d, $"AnimalLift.Higher: returns {returnedAt84} (line 84)"); return returnedAt84; }
+        if (c == null) { var higher = best; if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher:84", 2d)) ModLog.Every("AnimalLift.Higher:84", 2d, $"AnimalLift.Higher: returns {higher} (line 84)"); return higher; }
         Character ch = c.GetComponentInParent<Character>();
-        if (ch == null || ch == player) { var returnedAt86 = best; if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher:86", 2d)) ModLog.Every("AnimalLift.Higher:86", 2d, $"AnimalLift.Higher: returns {returnedAt86} (line 86)"); return returnedAt86; }
+        if (ch == null || ch == player) { var higherResult = best; if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher:86", 2d)) ModLog.Every("AnimalLift.Higher:86", 2d, $"AnimalLift.Higher: returns {higherResult} (line 86)"); return higherResult; }
         float y = c.bounds.max.y;
-        if (y <= top) { var returnedAt88 = best; if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher:88", 2d)) ModLog.Every("AnimalLift.Higher:88", 2d, $"AnimalLift.Higher: returns {returnedAt88} (line 88)"); return returnedAt88; }
+        if (y <= top) { var higherValue = best; if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher:88", 2d)) ModLog.Every("AnimalLift.Higher:88", 2d, $"AnimalLift.Higher: returns {higherValue} (line 88)"); return higherValue; }
         top = y;
-        { var returnedAt90 = ch; if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher:90", 2d)) ModLog.Every("AnimalLift.Higher:90", 2d, $"AnimalLift.Higher: returns {returnedAt90} (line 90)"); return returnedAt90; }
+        { var higher2 = ch; if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher:90", 2d)) ModLog.Every("AnimalLift.Higher:90", 2d, $"AnimalLift.Higher: returns {higher2} (line 90)"); return higher2; }
     }
 }

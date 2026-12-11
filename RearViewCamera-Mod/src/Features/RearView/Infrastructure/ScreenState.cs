@@ -11,14 +11,14 @@ internal static class ScreenState
     /// Single player paused (escape menu). On a server Esc does not pause, so this stays false there (D-029).
     internal static bool Paused()
     {
-        { var returnedAt15 = global::Game.IsPaused(); if (RuleLog.IsOn() && ModLog.IsDue("ScreenState.Paused:15", 2d)) ModLog.Every("ScreenState.Paused:15", 2d, $"ScreenState.Paused: returns {returnedAt15} (line 15)"); return returnedAt15; }   // global:: - this namespace is RearViewCamera.Game
+        { var pausedResult = global::Game.IsPaused(); if (RuleLog.IsOn() && ModLog.IsDue("ScreenState.Paused:15", 2d)) ModLog.Every("ScreenState.Paused:15", 2d, $"ScreenState.Paused: returns {pausedResult} (line 15)"); return pausedResult; }   // global:: - this namespace is RearViewCamera.Game
     }
 
     /// The large map (not the minimap) is open.
     internal static bool MapOpen()
     {
         Minimap m = Minimap.instance;
-        { var returnedAt23 = m != null && m.m_mode == Minimap.MapMode.Large; if (RuleLog.IsOn() && ModLog.IsDue("ScreenState.MapOpen:23", 2d)) ModLog.Every("ScreenState.MapOpen:23", 2d, $"ScreenState.MapOpen: returns {returnedAt23} (line 23)"); return returnedAt23; }
+        { var mapOpen = m != null && m.m_mode == Minimap.MapMode.Large; if (RuleLog.IsOn() && ModLog.IsDue("ScreenState.MapOpen:23", 2d)) ModLog.Every("ScreenState.MapOpen:23", 2d, $"ScreenState.MapOpen: returns {mapOpen} (line 23)"); return mapOpen; }
     }
 
     /// Name of the open screen that hides the rear view (inventory incl. crafting / containers, escape menu, teleport, loading

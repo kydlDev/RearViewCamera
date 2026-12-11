@@ -22,6 +22,6 @@ internal struct RearViewKeys
     public override string ToString()
     {
         if (RuleLog.IsOn()) RuleLog.Every("RearViewKeys.ToString", 2d, $"RearViewKeys.ToString() - small held={SmallHeld}, full held={FullHeld}");
-        { var returnedAt25 = "small held " + SmallHeld + ", small pressed " + SmallPressed + ", full held " + FullHeld + ", blocked " + Blocked + ", ui key " + UiOpeningKey + ", map " + MapOpen + ", screen hidden " + ScreenHidden; if (RuleLog.IsOn()) RuleLog.Every("RearViewKeys.ToString:25", 2d, $"RearViewKeys.ToString: returns {returnedAt25} (line 25)"); return returnedAt25; }
+        { var toString = "small held " + SmallHeld + ", small pressed " + SmallPressed + ", full held " + FullHeld + ", blocked " + Blocked + ", ui key " + UiOpeningKey + ", map " + MapOpen + ", screen hidden " + ScreenHidden; if (RuleLog.IsOn()) RuleLog.Every("RearViewKeys.ToString:25", 2d, $"RearViewKeys.ToString: returns {toString} (line 25)"); return toString; }
     }
 }

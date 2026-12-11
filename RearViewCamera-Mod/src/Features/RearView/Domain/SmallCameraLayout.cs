@@ -20,7 +20,7 @@ internal struct HudRect
     internal bool SameAs(HudRect o)
     {
         if (RuleLog.IsOn()) RuleLog.Every("HudRect.SameAs", 2d, $"HudRect.SameAs(o={o})");
-        { var returnedAt23 = Math.Abs(X - o.X) < 0.5f && Math.Abs(Y - o.Y) < 0.5f && Math.Abs(Width - o.Width) < 0.5f && Math.Abs(Height - o.Height) < 0.5f; if (RuleLog.IsOn()) RuleLog.Every("HudRect.SameAs:23", 2d, $"HudRect.SameAs: returns {returnedAt23} (line 23)"); return returnedAt23; }
+        { var abs = Math.Abs(X - o.X) < 0.5f && Math.Abs(Y - o.Y) < 0.5f && Math.Abs(Width - o.Width) < 0.5f && Math.Abs(Height - o.Height) < 0.5f; if (RuleLog.IsOn()) RuleLog.Every("HudRect.SameAs:23", 2d, $"HudRect.SameAs: returns {abs} (line 23)"); return abs; }
     }
 
     public override string ToString()
@@ -71,14 +71,14 @@ internal static class SmallCameraLayout
     internal static int ClampHeight(int height)
     {
         if (RuleLog.IsOn()) RuleLog.Every("SmallCameraLayout.ClampHeight", 2d, $"SmallCameraLayout.ClampHeight(height={height})");
-        { var returnedAt74 = Math.Max(MinHeight, Math.Min(MaxHeight, height)); if (RuleLog.IsOn()) RuleLog.Every("SmallCameraLayout.ClampHeight:74", 2d, $"SmallCameraLayout.ClampHeight: returns {returnedAt74} (line 74)"); return returnedAt74; }
+        { var clampHeight = Math.Max(MinHeight, Math.Min(MaxHeight, height)); if (RuleLog.IsOn()) RuleLog.Every("SmallCameraLayout.ClampHeight:74", 2d, $"SmallCameraLayout.ClampHeight: returns {clampHeight} (line 74)"); return clampHeight; }
     }
 
     /// 16:9 width for a (clamped) height, in whole pixels.
     internal static int WidthFor(int height)
     {
         if (RuleLog.IsOn()) RuleLog.Verbose($"SmallCameraLayout.WidthFor(height={height})");
-        { var returnedAt81 = (int)Math.Round(ClampHeight(height) * 16.0 / 9.0); if (RuleLog.IsOn()) RuleLog.Verbose($"SmallCameraLayout.WidthFor: returns {returnedAt81} (line 81)"); return returnedAt81; }
+        { var widthFor = (int)Math.Round(ClampHeight(height) * 16.0 / 9.0); if (RuleLog.IsOn()) RuleLog.Verbose($"SmallCameraLayout.WidthFor: returns {widthFor} (line 81)"); return widthFor; }
     }
 
     /// <param name="screen">Screen size in px.</param>
@@ -127,6 +127,6 @@ internal static class SmallCameraLayout
     {
         if (RuleLog.IsOn()) RuleLog.Verbose($"SmallCameraLayout.Clamp(v={v}, min={min}, max={max})");
         // Stryker disable once Equality : a value exactly at the bound gives the same number from either branch
-        { var returnedAt130 = v < min ? min : (v > max ? max : v); if (RuleLog.IsOn()) RuleLog.Verbose($"SmallCameraLayout.Clamp: returns {returnedAt130} (line 130)"); return returnedAt130; }
+        { var clamp = v < min ? min : (v > max ? max : v); if (RuleLog.IsOn()) RuleLog.Verbose($"SmallCameraLayout.Clamp: returns {clamp} (line 130)"); return clamp; }
     }
 }
