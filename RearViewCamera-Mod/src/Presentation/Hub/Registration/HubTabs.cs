@@ -12,6 +12,7 @@ internal static class HubTabs
     internal static bool RegisterModPage(ConfigFile config)
     {
         global::KydlCore.Features.Hub.Contracts.KyHub.SetModTitle(Plugin.ModGuid, "Rear View Camera");
+        KyConfigText.RegisterTabs("Settings"); // the tab title is translatable through English.json (1.3.0)
         var tab = global::KydlCore.Features.Hub.Contracts.KyHub.AddTab(Plugin.ModGuid, SettingsId, "Settings", () => global::KydlCore.Features.Hub.Contracts.KyHub.ConfigEntries(config), 0);
         ModLog.Verbose("HubTabs: settings tab " + (tab != null ? "registered" : "FAILED"));
         return tab != null;

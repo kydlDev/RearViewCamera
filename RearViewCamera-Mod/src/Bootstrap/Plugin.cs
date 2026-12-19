@@ -16,14 +16,14 @@ namespace RearViewCamera;
 /// Entry point. Order in Awake matters: log first, then the config (player settings), then text, then everything that uses them.
 /// </summary>
 [BepInPlugin(ModGuid, ModName, ModVersion)]
-[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.0")]     // the UI (panel, input lock, KY hub): manifest KydlDev-KydlCore-1.1.3, same version
+[BepInDependency("com.kydldev.KydlCore", "1.3.0")]     // the UI (panel, input lock, KY hub): manifest KydlDev-KydlCore-1.1.3, same version
 // Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, ClientOnly - MIGRATION_PLAN part 0).
 public class Plugin : BaseUnityPlugin
 {
     // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG heading (tests check it).
     public const string ModGuid = "com.kydldev.RearViewCamera";
     public const string ModName = "RearViewCamera";
-    public const string ModVersion = "2.0.2";
+    public const string ModVersion = "2.0.3";
     public const string BundleName = "rearviewcamera";
 
     internal static Plugin Instance;
@@ -50,6 +50,7 @@ public class Plugin : BaseUnityPlugin
         new Harmony(ModGuid).PatchAll(Assembly.GetExecutingAssembly());      // no Harmony patches today; new ones go into src/Integrations/Harmony
         _installer = new Bootstrap.ModInstaller(Config);
         bool installed = _installer.Install();
+        KyConfigText.Register(Config); // after the last Bind: F6 / F1 texts come from English.json (1.3.0)
         Config.SettingChanged += (s, e) => { if (_installer != null) _installer.Refresh(); };
         ModLog.Verbose("Plugin: Awake finished (architecture " + Core.Architecture.Tag + ", features " + (installed ? "started" : "had failures") + ", small key " + ModSettings.SmallCameraKey.Value + " " + ModSettings.SmallCameraKeyMode.Value + ", full-screen key " + ModSettings.FullScreenKey.Value + ")");
     }
