@@ -4,13 +4,13 @@ using RearViewCamera.Logic;
 
 namespace RearViewCamera.Tests.Unit;
 
-/// <summary>What the key logic writes to the log (the first thing a bug report shows): reasons, transitions and one-time messages.</summary>
+/// <summary>
+///     What the key logic writes to the log (the first thing a bug report shows): reasons, transitions and one-time
+///     messages.
+/// </summary>
 [TestFixture]
 public class RearViewKeyLogicLogTests
 {
-    readonly List<string> _log = new List<string>();
-    RearViewKeyLogic _logic;
-
     [SetUp]
     public void SetUp()
     {
@@ -18,18 +18,47 @@ public class RearViewKeyLogicLogTests
         _logic = new RearViewKeyLogic(_log.Add);
     }
 
-    static RearViewKeys Keys(bool smallHeld = false, bool smallPressed = false, bool fullHeld = false, bool blocked = false, bool uiKey = false,
+    private readonly List<string> _log = new();
+    private RearViewKeyLogic _logic;
+
+    private static RearViewKeys Keys(bool smallHeld = false, bool smallPressed = false, bool fullHeld = false,
+        bool blocked = false, bool uiKey = false,
         bool map = false, bool hidden = false)
     {
-        return new RearViewKeys { SmallHeld = smallHeld, SmallPressed = smallPressed, FullHeld = fullHeld, Blocked = blocked, UiOpeningKey = uiKey,
-            MapOpen = map, ScreenHidden = hidden };
+        return new RearViewKeys
+        {
+            SmallHeld = smallHeld,
+            SmallPressed = smallPressed,
+            FullHeld = fullHeld,
+            Blocked = blocked,
+            UiOpeningKey = uiKey,
+            MapOpen = map,
+            ScreenHidden = hidden
+        };
     }
 
-    RearViewMode Toggle(RearViewKeys k) { return _logic.Step(k, SmallCameraMode.Toggle); }
-    RearViewMode Hold(RearViewKeys k) { return _logic.Step(k, SmallCameraMode.Hold); }
-    void ToggleOn() { Toggle(Keys(smallHeld: true, smallPressed: true)); Toggle(Keys()); }
-    string Last { get { return _log[_log.Count - 1]; } }
-    int Count(string part) { return _log.Count(l => l.Contains(part)); }
+    private RearViewMode Toggle(RearViewKeys k)
+    {
+        return _logic.Step(k, SmallCameraMode.Toggle);
+    }
+
+    private RearViewMode Hold(RearViewKeys k)
+    {
+        return _logic.Step(k, SmallCameraMode.Hold);
+    }
+
+    private void ToggleOn()
+    {
+        Toggle(Keys(true, true));
+        Toggle(Keys());
+    }
+
+    private string Last => _log[_log.Count - 1];
+
+    private int Count(string part)
+    {
+        return _log.Count(l => l.Contains(part));
+    }
 
     [Test]
     public void Created_LogsTheStartState()
@@ -41,7 +70,7 @@ public class RearViewKeyLogicLogTests
     public void Current_FollowsTheLastStep()
     {
         Assert.That(_logic.Current, Is.EqualTo(RearViewMode.Off));
-        Toggle(Keys(smallHeld: true, smallPressed: true));
+        Toggle(Keys(true, true));
         Assert.That(_logic.Current, Is.EqualTo(RearViewMode.Small));
     }
 
@@ -65,7 +94,7 @@ public class RearViewKeyLogicLogTests
         Hold(Keys());
         Assert.That(Last, Is.EqualTo("RearViewKeyLogic: small-camera mode Toggle -> Hold"));
         _log.Clear();
-        ToggleOn();           // back to Toggle (a change, toggle was off) and turn it on
+        ToggleOn(); // back to Toggle (a change, toggle was off) and turn it on
         _log.Clear();
         Hold(Keys());
         Assert.That(_log, Does.Contain("RearViewKeyLogic: small-camera mode Toggle -> Hold, toggle reset to off"));
@@ -106,14 +135,17 @@ public class RearViewKeyLogicLogTests
     [Test]
     public void Transition_Logs_FromTo_Reason_Keys_AndMode()
     {
-        Toggle(Keys(smallHeld: true, smallPressed: true));
-        Assert.That(Last, Is.EqualTo("RearViewKeyLogic: Off -> Small (toggle on; small held True, small pressed True, full held False, blocked False, ui key False, map False, screen hidden False, mode Toggle)"));
+        Toggle(Keys(true, true));
+        Assert.That(Last,
+            Is.EqualTo(
+                "RearViewKeyLogic: Off -> Small (toggle on; small held True, small pressed True, full held False, " +
+                "blocked False, ui key False, map False, screen hidden False, mode Toggle)"));
     }
 
     [Test]
     public void Reasons_OfTheFreeInput()
     {
-        Hold(Keys(smallHeld: true));
+        Hold(Keys(true));
         Assert.That(Last, Does.Contain("Off -> Small (small-camera key held (Hold mode); "));
         Hold(Keys());
         Assert.That(Last, Does.Contain("Small -> Off (no key held; "));
@@ -138,8 +170,8 @@ public class RearViewKeyLogicLogTests
     public void Reason_WaitingForBothKeysToBeReleased()
     {
         ToggleOn();
-        Toggle(Keys(blocked: true));                      // suppressed, the toggle keeps the small view
-        Hold(Keys(fullHeld: true));                       // not blocked any more but a key is still held; the mode change resets the toggle
+        Toggle(Keys(blocked: true)); // suppressed, the toggle keeps the small view
+        Hold(Keys(fullHeld: true)); // not blocked any more but a key is still held; the mode change resets the toggle
         Assert.That(Last, Does.Contain("Small -> Off (waiting until both keys are released after a block; "));
     }
 
@@ -148,7 +180,8 @@ public class RearViewKeyLogicLogTests
     {
         ToggleOn();
         Toggle(Keys(hidden: true));
-        Assert.That(Last, Does.Contain("Small -> Off (inventory / menu / loading screen open (state kept: toggle on); "));
+        Assert.That(Last,
+            Does.Contain("Small -> Off (inventory / menu / loading screen open (state kept: toggle on); "));
         Assert.That(_logic.ToggleOn, Is.True, "the toggle is kept while the screen is open");
         Toggle(Keys());
         Assert.That(_logic.Current, Is.EqualTo(RearViewMode.Small), "the same view returns when the screen closes");
@@ -170,7 +203,10 @@ public class RearViewKeyLogicLogTests
         Toggle(Keys());
         _log.Clear();
         Toggle(Keys(map: true, smallPressed: true, smallHeld: true));
-        Assert.That(_log, Does.Contain("RearViewKeyLogic: small-camera key pressed on the large map while off - ignored (the map may only hide it)"));
+        Assert.That(_log,
+            Does.Contain(
+                "RearViewKeyLogic: small-camera key pressed on the large map while off - ignored (the map may only " +
+                "hide it)"));
         Assert.That(_logic.Current, Is.EqualTo(RearViewMode.Off));
     }
 
@@ -188,7 +224,8 @@ public class RearViewKeyLogicLogTests
         Assert.That(_logic.Current, Is.EqualTo(RearViewMode.FullScreen));
         _log.Clear();
         Toggle(Keys(map: true, fullHeld: true));
-        Assert.That(Count("full-screen key held on the large map"), Is.EqualTo(0), "already full screen: nothing to ignore");
+        Assert.That(Count("full-screen key held on the large map"), Is.EqualTo(0),
+            "already full screen: nothing to ignore");
         Assert.That(Last, Does.Contain("FullScreen -> Small (large map open, small camera was shown and stays; "));
     }
 
@@ -205,6 +242,9 @@ public class RearViewKeyLogicLogTests
     public void ToStringOfTheKeys_ListsEveryFlag()
     {
         var k = new RearViewKeys { SmallHeld = true, FullHeld = true, MapOpen = true };
-        Assert.That(k.ToString(), Is.EqualTo("small held True, small pressed False, full held True, blocked False, ui key False, map True, screen hidden False"));
+        Assert.That(k.ToString(),
+            Is.EqualTo(
+                "small held True, small pressed False, full held True, blocked False, ui key False, map True, screen " +
+                "hidden False"));
     }
 }

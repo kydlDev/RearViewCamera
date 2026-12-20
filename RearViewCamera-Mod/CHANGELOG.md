@@ -4,6 +4,7 @@
 
 ### Changed
 - Needs KydlCore 1.3.0 or newer. KydlCore writes `config/RearViewCamera/translation/English.json` when the game starts; copy it to `German.json`, `French.json` and so on to translate the mod.
+- SmallCameraKey and FullScreenKey are read through KydlCore's key helper: they are only active while you play, a conflict with another mod's or the game's key is reported at startup, and they can carry a modifier (e.g. Shift+N). The existing `N` / `J` values keep working. The backup keys (Home / End) still take over when your key is taken.
 - The settings page (F6) shows every section name, setting name, description and the tab title in your language too.
 
 ## 2.0.2

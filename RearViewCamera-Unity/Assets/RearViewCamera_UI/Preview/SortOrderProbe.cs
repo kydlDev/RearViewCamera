@@ -5,9 +5,9 @@ using UnityEngine.UI;
 namespace RearViewCamera.Ui
 {
     /// <summary>
-    /// Unity-only experiment for R3 "behind the status effects" (D-037): does a uGUI Screen Space - Overlay canvas (like Valheim's HUD)
-    /// draw over or under the Kydl UI Toolkit panel, and does PanelSettings.sortingOrder change that? Shows a red square (uGUI) on the
-    /// top-left part of the rear-view window. Not compiled into the mod.
+    /// Unity-only experiment for R3 "behind the status effects" (D-037): does a uGUI Screen Space - Overlay canvas
+    /// (like Valheim's HUD) draw over or under the Kydl UI Toolkit panel, and does PanelSettings.sortingOrder change
+    /// that? Shows a red square (uGUI) on the top-left part of the rear-view window. Not compiled into the mod.
     /// </summary>
     public sealed class SortOrderProbe : MonoBehaviour
     {
@@ -36,7 +36,8 @@ namespace RearViewCamera.Ui
             if (UiKit.Settings != null && UiKit.Settings.sortingOrder != panelSortingOrder)
             {
                 UiKit.Settings.sortingOrder = panelSortingOrder;
-                Debug.Log("[SortOrderProbe] panel sortingOrder " + panelSortingOrder + ", canvas sortingOrder " + canvasSortingOrder);
+                Debug.Log("[SortOrderProbe] panel sortingOrder " + panelSortingOrder + ", canvas " +
+                    "sortingOrder " + canvasSortingOrder);
             }
         }
     }

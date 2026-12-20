@@ -7,9 +7,9 @@ namespace RearViewCamera.Tests.Unit;
 [TestFixture]
 public class KeyConflictTests
 {
-    const int N = 110, Home = 278, J = 106;
+    private const int N = 110, Home = 278, J = 106;
 
-    static KeyState Run(int configured, int backup, HashSet<int> taken, out int used)
+    private static KeyState Run(int configured, int backup, HashSet<int> taken, out int used)
     {
         return KeyConflict.Resolve(configured, backup, k => taken.Contains(k), out used);
     }

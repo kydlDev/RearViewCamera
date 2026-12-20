@@ -3,13 +3,12 @@ using RearViewCamera.Logic;
 
 namespace RearViewCamera.Tests.Unit;
 
-/// <summary>The two-key rules (D-005, D-012, D-019): toggle / hold, full screen while held, blocking, release after a block.</summary>
+/// <summary>
+///     The two-key rules (D-005, D-012, D-019): toggle / hold, full screen while held, blocking, release after a block.
+/// </summary>
 [TestFixture]
 public class RearViewKeyLogicTests
 {
-    readonly List<string> _log = new List<string>();
-    RearViewKeyLogic _logic;
-
     [SetUp]
     public void SetUp()
     {
@@ -17,16 +16,40 @@ public class RearViewKeyLogicTests
         _logic = new RearViewKeyLogic(_log.Add);
     }
 
-    static RearViewKeys Keys(bool smallHeld = false, bool smallPressed = false, bool fullHeld = false, bool blocked = false, bool uiKey = false,
+    private readonly List<string> _log = new();
+    private RearViewKeyLogic _logic;
+
+    private static RearViewKeys Keys(bool smallHeld = false, bool smallPressed = false, bool fullHeld = false,
+        bool blocked = false, bool uiKey = false,
         bool map = false, bool hidden = false)
     {
-        return new RearViewKeys { SmallHeld = smallHeld, SmallPressed = smallPressed, FullHeld = fullHeld, Blocked = blocked, UiOpeningKey = uiKey,
-            MapOpen = map, ScreenHidden = hidden };
+        return new RearViewKeys
+        {
+            SmallHeld = smallHeld,
+            SmallPressed = smallPressed,
+            FullHeld = fullHeld,
+            Blocked = blocked,
+            UiOpeningKey = uiKey,
+            MapOpen = map,
+            ScreenHidden = hidden
+        };
     }
 
-    RearViewMode Toggle(RearViewKeys k) { return _logic.Step(k, SmallCameraMode.Toggle); }
-    RearViewMode Hold(RearViewKeys k) { return _logic.Step(k, SmallCameraMode.Hold); }
-    void PressAndRelease() { Toggle(Keys(smallHeld: true, smallPressed: true)); Toggle(Keys()); }
+    private RearViewMode Toggle(RearViewKeys k)
+    {
+        return _logic.Step(k, SmallCameraMode.Toggle);
+    }
+
+    private RearViewMode Hold(RearViewKeys k)
+    {
+        return _logic.Step(k, SmallCameraMode.Hold);
+    }
+
+    private void PressAndRelease()
+    {
+        Toggle(Keys(true, true));
+        Toggle(Keys());
+    }
 
     [Test]
     public void StartsOff()
@@ -39,11 +62,12 @@ public class RearViewKeyLogicTests
     {
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(Toggle(Keys(smallHeld: true, smallPressed: true)), Is.EqualTo(RearViewMode.Small));
-            Assert.That(Toggle(Keys(smallHeld: true)), Is.EqualTo(RearViewMode.Small), "holding the key does not toggle again");
+            Assert.That(Toggle(Keys(true, true)), Is.EqualTo(RearViewMode.Small));
+            Assert.That(Toggle(Keys(true)), Is.EqualTo(RearViewMode.Small), "holding the key does not toggle again");
             Assert.That(Toggle(Keys()), Is.EqualTo(RearViewMode.Small), "stays on after release");
         }
-        Assert.That(Toggle(Keys(smallHeld: true, smallPressed: true)), Is.EqualTo(RearViewMode.Off));
+
+        Assert.That(Toggle(Keys(true, true)), Is.EqualTo(RearViewMode.Off));
     }
 
     [Test]
@@ -51,8 +75,8 @@ public class RearViewKeyLogicTests
     {
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(Hold(Keys(smallHeld: true, smallPressed: true)), Is.EqualTo(RearViewMode.Small));
-            Assert.That(Hold(Keys(smallHeld: true)), Is.EqualTo(RearViewMode.Small));
+            Assert.That(Hold(Keys(true, true)), Is.EqualTo(RearViewMode.Small));
+            Assert.That(Hold(Keys(true)), Is.EqualTo(RearViewMode.Small));
             Assert.That(Hold(Keys()), Is.EqualTo(RearViewMode.Off));
         }
     }
@@ -64,7 +88,8 @@ public class RearViewKeyLogicTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(Toggle(Keys(fullHeld: true)), Is.EqualTo(RearViewMode.FullScreen));
-            Assert.That(Toggle(Keys()), Is.EqualTo(RearViewMode.Small), "toggle is still on after the full-screen key is released");
+            Assert.That(Toggle(Keys()), Is.EqualTo(RearViewMode.Small),
+                "toggle is still on after the full-screen key is released");
         }
     }
 
@@ -83,7 +108,7 @@ public class RearViewKeyLogicTests
     {
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(Toggle(Keys(smallHeld: true, smallPressed: true, blocked: true)), Is.EqualTo(RearViewMode.Off));
+            Assert.That(Toggle(Keys(true, true, blocked: true)), Is.EqualTo(RearViewMode.Off));
             Assert.That(_logic.ToggleOn, Is.False);
         }
     }
@@ -96,7 +121,7 @@ public class RearViewKeyLogicTests
         {
             Assert.That(Toggle(Keys(blocked: true)), Is.EqualTo(RearViewMode.Small));
             Assert.That(Toggle(Keys(fullHeld: true, blocked: true)), Is.EqualTo(RearViewMode.Small));
-            Assert.That(Toggle(Keys(smallHeld: true, smallPressed: true, blocked: true)), Is.EqualTo(RearViewMode.Small));
+            Assert.That(Toggle(Keys(true, true, blocked: true)), Is.EqualTo(RearViewMode.Small));
         }
     }
 
@@ -105,7 +130,7 @@ public class RearViewKeyLogicTests
     {
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(Toggle(Keys(smallHeld: true, smallPressed: true, uiKey: true)), Is.EqualTo(RearViewMode.Off));
+            Assert.That(Toggle(Keys(true, true, uiKey: true)), Is.EqualTo(RearViewMode.Off));
             Assert.That(_logic.Suppressed, Is.True);
         }
     }
@@ -116,10 +141,12 @@ public class RearViewKeyLogicTests
         Toggle(Keys(blocked: true));
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(Toggle(Keys(fullHeld: true)), Is.EqualTo(RearViewMode.Off), "full-screen key held while chat closed: ignored");
+            Assert.That(Toggle(Keys(fullHeld: true)), Is.EqualTo(RearViewMode.Off),
+                "full-screen key held while chat closed: ignored");
             Assert.That(_logic.Suppressed, Is.True);
             Assert.That(Toggle(Keys()), Is.EqualTo(RearViewMode.Off));
         }
+
         Assert.That(_logic.Suppressed, Is.False);
         Assert.That(Toggle(Keys(fullHeld: true)), Is.EqualTo(RearViewMode.FullScreen));
     }
@@ -143,7 +170,8 @@ public class RearViewKeyLogicTests
         Assert.That(_log.FindAll(l => l.Contains(" -> ")), Has.Count.GreaterThanOrEqualTo(2));
     }
 
-    // --- D-026 large map ------------------------------------------------------------------------------------------------------
+    // --- D-026 large map
+    // ------------------------------------------------------------------------------------------------------
     [Test]
     public void Map_ShownSmallStays_KeyHidesIt_CannotReopen()
     {
@@ -151,12 +179,13 @@ public class RearViewKeyLogicTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(Toggle(Keys(map: true)), Is.EqualTo(RearViewMode.Small));
-            Assert.That(Toggle(Keys(smallHeld: true, smallPressed: true, map: true)), Is.EqualTo(RearViewMode.Off));
+            Assert.That(Toggle(Keys(true, true, map: true)), Is.EqualTo(RearViewMode.Off));
         }
+
         Toggle(Keys(map: true));
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(Toggle(Keys(smallHeld: true, smallPressed: true, map: true)), Is.EqualTo(RearViewMode.Off), "the map may only hide it");
+            Assert.That(Toggle(Keys(true, true, map: true)), Is.EqualTo(RearViewMode.Off), "the map may only hide it");
             Assert.That(_logic.ToggleOn, Is.False);
         }
     }
@@ -167,7 +196,7 @@ public class RearViewKeyLogicTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(Toggle(Keys(fullHeld: true, map: true)), Is.EqualTo(RearViewMode.Off));
-            Assert.That(Toggle(Keys(smallHeld: true, smallPressed: true, map: true)), Is.EqualTo(RearViewMode.Off));
+            Assert.That(Toggle(Keys(true, true, map: true)), Is.EqualTo(RearViewMode.Off));
         }
     }
 
@@ -187,14 +216,15 @@ public class RearViewKeyLogicTests
     {
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(Hold(Keys(smallHeld: true, smallPressed: true)), Is.EqualTo(RearViewMode.Small));
-            Assert.That(Hold(Keys(smallHeld: true, map: true)), Is.EqualTo(RearViewMode.Small));
+            Assert.That(Hold(Keys(true, true)), Is.EqualTo(RearViewMode.Small));
+            Assert.That(Hold(Keys(true, map: true)), Is.EqualTo(RearViewMode.Small));
             Assert.That(Hold(Keys(map: true)), Is.EqualTo(RearViewMode.Off));
-            Assert.That(Hold(Keys(smallHeld: true, smallPressed: true, map: true)), Is.EqualTo(RearViewMode.Off));
+            Assert.That(Hold(Keys(true, true, map: true)), Is.EqualTo(RearViewMode.Off));
         }
     }
 
-    // --- D-036 inventory / menu / loading: hide, then restore -----------------------------------------------------------------
+    // --- D-036 inventory / menu / loading: hide, then restore
+    // -----------------------------------------------------------------
     [Test]
     public void HiddenScreen_HidesAndRestores()
     {
@@ -212,7 +242,7 @@ public class RearViewKeyLogicTests
     {
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(Toggle(Keys(smallHeld: true, smallPressed: true, hidden: true)), Is.EqualTo(RearViewMode.Off));
+            Assert.That(Toggle(Keys(true, true, hidden: true)), Is.EqualTo(RearViewMode.Off));
             Assert.That(_logic.ToggleOn, Is.False);
             Assert.That(Toggle(Keys(fullHeld: true, hidden: true)), Is.EqualTo(RearViewMode.Off));
         }
@@ -223,9 +253,9 @@ public class RearViewKeyLogicTests
     {
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(Hold(Keys(smallHeld: true, smallPressed: true)), Is.EqualTo(RearViewMode.Small));
-            Assert.That(Hold(Keys(smallHeld: true, hidden: true)), Is.EqualTo(RearViewMode.Off));
-            Assert.That(Hold(Keys(smallHeld: true)), Is.EqualTo(RearViewMode.Small));
+            Assert.That(Hold(Keys(true, true)), Is.EqualTo(RearViewMode.Small));
+            Assert.That(Hold(Keys(true, hidden: true)), Is.EqualTo(RearViewMode.Off));
+            Assert.That(Hold(Keys(true)), Is.EqualTo(RearViewMode.Small));
         }
     }
 }

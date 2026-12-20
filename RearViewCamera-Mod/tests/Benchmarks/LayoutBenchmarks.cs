@@ -3,15 +3,18 @@ using RearViewCamera.Logic;
 
 namespace RearViewCamera.Benchmarks;
 
-/// <summary>Layout maths for the rear-view picture: the small camera is placed again whenever the screen, the minimap or a setting changes; the key logic runs every frame.</summary>
+/// <summary>
+///     Layout maths for the rear-view picture: the small camera is placed again whenever the screen, the minimap or a
+///     setting changes; the key logic runs every frame.
+/// </summary>
 [MemoryDiagnoser]
 public class LayoutBenchmarks
 {
-    ScreenSize _screen;
-    MinimapAnchor _map;
-    RearViewKeyLogic _keys;
-    RearViewKeys _held;
-    HudRect _placed;
+    private RearViewKeys _held;
+    private RearViewKeyLogic _keys;
+    private MinimapAnchor _map;
+    private HudRect _placed;
+    private ScreenSize _screen;
 
     [GlobalSetup]
     public void Setup()
@@ -19,15 +22,21 @@ public class LayoutBenchmarks
         _screen = new ScreenSize(2560, 1440);
         _map = new MinimapAnchor(30f, 30f, 8f, 10f);
         _keys = new RearViewKeyLogic(null);
-        _held = default(RearViewKeys);
+        _held = default;
         _placed = SmallCameraLayout.Place(_screen, 270, _map, 0f, 0f);
     }
 
     [Benchmark]
-    public bool PlaceSmall() => SmallCameraLayout.Place(_screen, 270, _map, 0f, 0f).SameAs(_placed);
+    public bool PlaceSmall()
+    {
+        return SmallCameraLayout.Place(_screen, 270, _map, 0f, 0f).SameAs(_placed);
+    }
 
     [Benchmark]
-    public int ClampAndWidth() => SmallCameraLayout.WidthFor(SmallCameraLayout.ClampHeight(333));
+    public int ClampAndWidth()
+    {
+        return SmallCameraLayout.WidthFor(SmallCameraLayout.ClampHeight(333));
+    }
 
     [Benchmark]
     public int FullScreen()
@@ -45,5 +54,8 @@ public class LayoutBenchmarks
     }
 
     [Benchmark]
-    public int KeyStepIdle() => (int)_keys.Step(_held, SmallCameraMode.Toggle);
+    public int KeyStepIdle()
+    {
+        return (int)_keys.Step(_held, SmallCameraMode.Toggle);
+    }
 }

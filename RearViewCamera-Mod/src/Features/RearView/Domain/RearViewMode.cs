@@ -5,8 +5,10 @@ internal enum RearViewMode
 {
     /// Nothing shown; camera and render texture are released.
     Off,
+
     /// The small 16:9 window under the minimap.
     Small,
+
     /// The whole screen, only while the full-screen key is held (D-005).
     FullScreen
 }
@@ -16,6 +18,7 @@ internal enum SmallCameraMode
 {
     /// Press = on, press again = off.
     Toggle,
+
     /// Visible only while the key is held.
     Hold
 }

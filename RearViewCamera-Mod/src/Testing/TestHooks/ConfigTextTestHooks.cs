@@ -6,7 +6,6 @@ using System.Reflection;
 using BepInEx;
 using BepInEx.Bootstrap;
 using BepInEx.Configuration;
-using RearViewCamera.Bootstrap;
 using KydlCore.Common;
 using KydlCore.Core;
 

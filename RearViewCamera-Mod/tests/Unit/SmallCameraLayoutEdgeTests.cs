@@ -1,16 +1,17 @@
-using System;
 using RearViewCamera.Logic;
 
 namespace RearViewCamera.Tests.Unit;
 
-/// <summary>The rectangle helpers and the edges of the layout rules (icon columns, partial minimap, the log text).</summary>
+/// <summary>
+///     The rectangle helpers and the edges of the layout rules (icon columns, partial minimap, the log text).
+/// </summary>
 [TestFixture]
 public class SmallCameraLayoutEdgeTests
 {
-    static readonly ScreenSize Screen = new ScreenSize(1920, 1080);
-    static MinimapAnchor Map { get { return new MinimapAnchor(1900f, 290f, 10f, 20f); } }
+    private static readonly ScreenSize Screen = new(1920, 1080);
+    private static MinimapAnchor Map => new(1900f, 290f, 10f, 20f);
 
-    static HudRect Rect(float x, float y, float w, float h)
+    private static HudRect Rect(float x, float y, float w, float h)
     {
         return new HudRect { X = x, Y = y, Width = w, Height = h };
     }
@@ -55,8 +56,10 @@ public class SmallCameraLayoutEdgeTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(plain.ToString(), Is.EqualTo("800x450 px at (1100, 310) under the minimap"));
-            Assert.That(Rect(1,2,3,4).ToString(), Is.EqualTo("3x4 px at (1, 2) top-right (no minimap)"));
-            Assert.That(all.ToString(), Is.EqualTo("640x360 px at (5, 6) top-right (no minimap), below the status icons, pushed inside the screen"));
+            Assert.That(Rect(1, 2, 3, 4).ToString(), Is.EqualTo("3x4 px at (1, 2) top-right (no minimap)"));
+            Assert.That(all.ToString(),
+                Is.EqualTo(
+                    "640x360 px at (5, 6) top-right (no minimap), below the status icons, pushed inside the screen"));
         }
     }
 
@@ -78,7 +81,8 @@ public class SmallCameraLayoutEdgeTests
     [TestCase(200f, 0f)]
     public void Under_AnEmptyIconRectangle_IsIgnored(float width, float height)
     {
-        HudRect r = SmallCameraLayout.Place(Screen, 450, Map, 0f, 0f, Rect(1750f, 300f, width, height), StatusIconPlacement.Under);
+        HudRect r = SmallCameraLayout.Place(Screen, 450, Map, 0f, 0f, Rect(1750f, 300f, width, height),
+            StatusIconPlacement.Under);
         using (Assert.EnterMultipleScope())
         {
             Assert.That(r.UnderIcons, Is.False);
@@ -90,14 +94,16 @@ public class SmallCameraLayoutEdgeTests
     public void Under_IconsTouchingTheRightEdgeOfTheWindow_AreNotInItsColumns()
     {
         // window columns 1100..1900; an icon block starting exactly at 1900 is next to it
-        HudRect r = SmallCameraLayout.Place(Screen, 450, Map, 0f, 0f, Rect(1900f, 300f, 20f, 60f), StatusIconPlacement.Under);
+        HudRect r = SmallCameraLayout.Place(Screen, 450, Map, 0f, 0f, Rect(1900f, 300f, 20f, 60f),
+            StatusIconPlacement.Under);
         Assert.That(r.UnderIcons, Is.False);
     }
 
     [Test]
     public void Under_IconsTouchingTheLeftEdgeOfTheWindow_AreNotInItsColumns()
     {
-        HudRect r = SmallCameraLayout.Place(Screen, 450, Map, 0f, 0f, Rect(1000f, 300f, 100f, 60f), StatusIconPlacement.Under);
+        HudRect r = SmallCameraLayout.Place(Screen, 450, Map, 0f, 0f, Rect(1000f, 300f, 100f, 60f),
+            StatusIconPlacement.Under);
         Assert.That(r.UnderIcons, Is.False);
     }
 
@@ -105,9 +111,12 @@ public class SmallCameraLayoutEdgeTests
     public void Under_TheOffsetMovesTheColumnsAlong()
     {
         // offset -100: the window spans 1000..1800
-        HudRect right = SmallCameraLayout.Place(Screen, 450, Map, -100f, 0f, Rect(1850f, 300f, 50f, 60f), StatusIconPlacement.Under);
-        HudRect left = SmallCameraLayout.Place(Screen, 450, Map, -100f, 0f, Rect(1100f, 300f, 50f, 60f), StatusIconPlacement.Under);
-        HudRect leftOut = SmallCameraLayout.Place(Screen, 450, Map, -100f, 0f, Rect(900f, 300f, 50f, 60f), StatusIconPlacement.Under);
+        HudRect right = SmallCameraLayout.Place(Screen, 450, Map, -100f, 0f, Rect(1850f, 300f, 50f, 60f),
+            StatusIconPlacement.Under);
+        HudRect left = SmallCameraLayout.Place(Screen, 450, Map, -100f, 0f, Rect(1100f, 300f, 50f, 60f),
+            StatusIconPlacement.Under);
+        HudRect leftOut = SmallCameraLayout.Place(Screen, 450, Map, -100f, 0f, Rect(900f, 300f, 50f, 60f),
+            StatusIconPlacement.Under);
         using (Assert.EnterMultipleScope())
         {
             Assert.That(right.UnderIcons, Is.False, "right of the shifted window");
@@ -120,9 +129,11 @@ public class SmallCameraLayoutEdgeTests
     public void Under_IconsEndingJustAboveTheGap_DoNotPushTheWindow()
     {
         // top = 290 + 10 = 300; icons bottom 290 + gap 10 = 300: exactly enough room
-        HudRect fits = SmallCameraLayout.Place(Screen, 450, Map, 0f, 0f, Rect(1750f, 230f, 200f, 60f), StatusIconPlacement.Under);
+        HudRect fits = SmallCameraLayout.Place(Screen, 450, Map, 0f, 0f, Rect(1750f, 230f, 200f, 60f),
+            StatusIconPlacement.Under);
         // icons bottom 305: 305 + 10 > 300, the window goes below them
-        HudRect pushed = SmallCameraLayout.Place(Screen, 450, Map, 0f, 0f, Rect(1750f, 245f, 200f, 60f), StatusIconPlacement.Under);
+        HudRect pushed = SmallCameraLayout.Place(Screen, 450, Map, 0f, 0f, Rect(1750f, 245f, 200f, 60f),
+            StatusIconPlacement.Under);
         using (Assert.EnterMultipleScope())
         {
             Assert.That(fits.UnderIcons, Is.False);

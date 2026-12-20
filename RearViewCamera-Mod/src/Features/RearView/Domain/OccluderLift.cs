@@ -4,8 +4,9 @@ using RearViewCamera.Core;
 namespace RearViewCamera.Logic;
 
 /// <summary>
-/// R7 / D-031: when a creature (a lox you ride, a wolf following you) is between the player and the rear camera, the camera goes up
-/// over its back and tilts down so it looks past the animal instead of into it. Pure logic: unit-tested.
+///     R7 / D-031: when a creature (a lox you ride, a wolf following you) is between the player and the rear camera,
+///     the camera goes up over its back and tilts down so it looks past the animal instead of into it. Pure logic:
+///     unit-tested.
 /// </summary>
 internal static class OccluderLift
 {
@@ -15,22 +16,56 @@ internal static class OccluderLift
     /// <param name="maxRaise">Highest raise allowed, metres.</param>
     /// <param name="lookAhead">Distance behind the player the tilted camera aims at, metres.</param>
     /// <param name="raise">Metres to move the camera up (0..maxRaise).</param>
-    /// <param name="pitchDegrees">Degrees to tilt the camera down so it aims at eye height lookAhead metres behind (0..89).</param>
-    internal static void For(float eyeY, float occluderTopY, float clearance, float maxRaise, float lookAhead, out float raise, out float pitchDegrees)
+    /// <param name="pitchDegrees">
+    ///     Degrees to tilt the camera down so it aims at eye height lookAhead metres behind (0..89).
+    /// </param>
+    internal static void For(float eyeY, float occluderTopY, float clearance, float maxRaise, float lookAhead,
+        out float raise, out float pitchDegrees)
     {
-        if (RuleLog.IsOn()) RuleLog.Every("OccluderLift.For", 2d, $"OccluderLift.For(eyeY={eyeY}, occluderTopY={occluderTopY}, clearance={clearance}, maxRaise={maxRaise}, lookAhead={lookAhead})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("OccluderLift.For", 2d,
+                $"OccluderLift.For(eyeY={eyeY}, occluderTopY={occluderTopY}, clearance={clearance}, " +
+                $"maxRaise={maxRaise}, lookAhead={lookAhead})");
+        }
+
         raise = Math.Max(0f, Math.Min(maxRaise, occluderTopY + clearance - eyeY));
         // Stryker disable once Equality : raise == 0 gives atan2(0, lookAhead) = 0 degrees anyway
-        pitchDegrees = raise <= 0f || lookAhead <= 0f ? 0f : (float)Math.Min(89.0, Math.Atan2(raise, lookAhead) * 180.0 / Math.PI);
+        pitchDegrees = raise <= 0f || lookAhead <= 0f
+            ? 0f
+            : (float)Math.Min(89.0, Math.Atan2(raise, lookAhead) * 180.0 / Math.PI);
     }
 
     /// Moves `current` towards `target` by at most speed * seconds (smooth lift, no jumps at 15 renders a second).
     internal static float Toward(float current, float target, float speed, float seconds)
     {
-        if (RuleLog.IsOn()) RuleLog.Every("OccluderLift.Toward", 2d, $"OccluderLift.Toward(current={current}, target={target}, speed={speed}, seconds={seconds})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("OccluderLift.Toward", 2d,
+                $"OccluderLift.Toward(current={current}, target={target}, speed={speed}, seconds={seconds})");
+        }
+
         float step = Math.Max(0f, speed * seconds);
         // Stryker disable once Equality : a distance of exactly one step lands on the target either way
-        if (Math.Abs(target - current) <= step) { var toward = target; if (RuleLog.IsOn()) RuleLog.Every("OccluderLift.Toward:33", 2d, $"OccluderLift.Toward: returns {toward} (line 33)"); return toward; }
-        { var towardResult = current + Math.Sign(target - current) * step; if (RuleLog.IsOn()) RuleLog.Every("OccluderLift.Toward:34", 2d, $"OccluderLift.Toward: returns {towardResult} (line 34)"); return towardResult; }
+        if (Math.Abs(target - current) <= step)
+        {
+            float toward = target;
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Every("OccluderLift.Toward:33", 2d, $"OccluderLift.Toward: returns {toward} (line 33)");
+            }
+
+            return toward;
+        }
+
+        {
+            float towardResult = current + Math.Sign(target - current) * step;
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Every("OccluderLift.Toward:34", 2d, $"OccluderLift.Toward: returns {towardResult} (line 34)");
+            }
+
+            return towardResult;
+        }
     }
 }
