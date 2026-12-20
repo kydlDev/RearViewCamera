@@ -36,7 +36,7 @@ internal static class KeyConflict
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("KeyConflict.Resolve", 2d,
+            RuleLog.Every("KeyConflict.Resolve", RuleLog.HotSeconds,
                 $"KeyConflict.Resolve(configured={configured}, backup={backup}, taken={taken})");
         }
 
@@ -47,7 +47,8 @@ internal static class KeyConflict
                 KeyState resolve = KeyState.Unbound;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("KeyConflict.Resolve:33", 2d, $"KeyConflict.Resolve: returns {resolve} (line 33)");
+                    RuleLog.Every("KeyConflict.Resolve:33", RuleLog.HotSeconds,
+                        $"KeyConflict.Resolve: returns {resolve} (line 33)");
                 }
 
                 return resolve;
@@ -61,7 +62,7 @@ internal static class KeyConflict
                 KeyState resolveResult = KeyState.Free;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("KeyConflict.Resolve:34", 2d,
+                    RuleLog.Every("KeyConflict.Resolve:34", RuleLog.HotSeconds,
                         $"KeyConflict.Resolve: returns {resolveResult} (line 34)");
                 }
 
@@ -76,7 +77,7 @@ internal static class KeyConflict
                 KeyState resolveValue = KeyState.Backup;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("KeyConflict.Resolve:35", 2d,
+                    RuleLog.Every("KeyConflict.Resolve:35", RuleLog.HotSeconds,
                         $"KeyConflict.Resolve: returns {resolveValue} (line 35)");
                 }
 
@@ -89,7 +90,8 @@ internal static class KeyConflict
             KeyState resolve2 = KeyState.Off;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("KeyConflict.Resolve:37", 2d, $"KeyConflict.Resolve: returns {resolve2} (line 37)");
+                RuleLog.Every("KeyConflict.Resolve:37", RuleLog.HotSeconds,
+                    $"KeyConflict.Resolve: returns {resolve2} (line 37)");
             }
 
             return resolve2;

@@ -76,9 +76,9 @@ public class Plugin : BaseUnityPlugin
 
     private void Update()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Update", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Update", RuleLog.HotSeconds))
         {
-            ModLog.Every("Plugin.Update", 2d, $"Plugin.Update() - watcher={_cfgWatcher != null}");
+            ModLog.Every("Plugin.Update", RuleLog.HotSeconds, $"Plugin.Update() - watcher={_cfgWatcher != null}");
         }
 
         if (_cfgWatcher != null)
@@ -91,9 +91,9 @@ public class Plugin : BaseUnityPlugin
 
     private void LateUpdate()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("Plugin.LateUpdate", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("Plugin.LateUpdate", RuleLog.HotSeconds))
         {
-            ModLog.Every("Plugin.LateUpdate", 2d, $"Plugin.LateUpdate() - debug={ModSettings.On}");
+            ModLog.Every("Plugin.LateUpdate", RuleLog.HotSeconds, $"Plugin.LateUpdate() - debug={ModSettings.On}");
         }
 
         RearViewController.LateTick();

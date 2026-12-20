@@ -14,9 +14,10 @@ internal static class ScreenState
     {
         {
             bool pausedResult = global::Game.IsPaused();
-            if (RuleLog.IsOn() && ModLog.IsDue("ScreenState.Paused:15", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("ScreenState.Paused:15", RuleLog.HotSeconds))
             {
-                ModLog.Every("ScreenState.Paused:15", 2d, $"ScreenState.Paused: returns {pausedResult} (line 15)");
+                ModLog.Every("ScreenState.Paused:15", RuleLog.HotSeconds,
+                    $"ScreenState.Paused: returns {pausedResult} (line 15)");
             }
 
             return pausedResult;
@@ -29,9 +30,10 @@ internal static class ScreenState
         Minimap m = Minimap.instance;
         {
             bool mapOpen = m != null && m.m_mode == Minimap.MapMode.Large;
-            if (RuleLog.IsOn() && ModLog.IsDue("ScreenState.MapOpen:23", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("ScreenState.MapOpen:23", RuleLog.HotSeconds))
             {
-                ModLog.Every("ScreenState.MapOpen:23", 2d, $"ScreenState.MapOpen: returns {mapOpen} (line 23)");
+                ModLog.Every("ScreenState.MapOpen:23", RuleLog.HotSeconds,
+                    $"ScreenState.MapOpen: returns {mapOpen} (line 23)");
             }
 
             return mapOpen;
@@ -43,16 +45,16 @@ internal static class ScreenState
     /// rendered.
     internal static string HidingScreen(Player player)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("ScreenState.HidingScreen", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("ScreenState.HidingScreen", RuleLog.HotSeconds))
         {
-            ModLog.Every("ScreenState.HidingScreen", 2d, $"ScreenState.HidingScreen(player={player})");
+            ModLog.Every("ScreenState.HidingScreen", RuleLog.HotSeconds, $"ScreenState.HidingScreen(player={player})");
         }
 
         if (Hud.IsUserHidden())
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("ScreenState.HidingScreen:31", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("ScreenState.HidingScreen:31", RuleLog.HotSeconds))
             {
-                ModLog.Every("ScreenState.HidingScreen:31", 2d,
+                ModLog.Every("ScreenState.HidingScreen:31", RuleLog.HotSeconds,
                     $"ScreenState.HidingScreen: returns \"HUD hidden\" (line 31) - inputs (player={player})");
             }
 
@@ -61,9 +63,9 @@ internal static class ScreenState
 
         if (InventoryGui.IsVisible())
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("ScreenState.HidingScreen:32", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("ScreenState.HidingScreen:32", RuleLog.HotSeconds))
             {
-                ModLog.Every("ScreenState.HidingScreen:32", 2d,
+                ModLog.Every("ScreenState.HidingScreen:32", RuleLog.HotSeconds,
                     $"ScreenState.HidingScreen: returns \"inventory\" (line 32) - inputs (player={player})");
             }
 
@@ -72,9 +74,9 @@ internal static class ScreenState
 
         if (Menu.IsVisible())
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("ScreenState.HidingScreen:33", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("ScreenState.HidingScreen:33", RuleLog.HotSeconds))
             {
-                ModLog.Every("ScreenState.HidingScreen:33", 2d,
+                ModLog.Every("ScreenState.HidingScreen:33", RuleLog.HotSeconds,
                     $"ScreenState.HidingScreen: returns \"menu\" (line 33) - inputs (player={player})");
             }
 
@@ -83,9 +85,9 @@ internal static class ScreenState
 
         if (player != null && player.IsTeleporting())
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("ScreenState.HidingScreen:34", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("ScreenState.HidingScreen:34", RuleLog.HotSeconds))
             {
-                ModLog.Every("ScreenState.HidingScreen:34", 2d,
+                ModLog.Every("ScreenState.HidingScreen:34", RuleLog.HotSeconds,
                     $"ScreenState.HidingScreen: returns \"teleport\" (line 34) - inputs (player={player})");
             }
 
@@ -96,9 +98,9 @@ internal static class ScreenState
         if (hud != null && hud.m_loadingScreen != null && hud.m_loadingScreen.gameObject.activeInHierarchy &&
             hud.m_loadingScreen.alpha > 0.01f)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("ScreenState.HidingScreen:37", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("ScreenState.HidingScreen:37", RuleLog.HotSeconds))
             {
-                ModLog.Every("ScreenState.HidingScreen:37", 2d,
+                ModLog.Every("ScreenState.HidingScreen:37", RuleLog.HotSeconds,
                     $"ScreenState.HidingScreen: returns \"loading screen\" (line 37) - inputs (player={player})");
             }
 
@@ -106,9 +108,9 @@ internal static class ScreenState
         }
 
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("ScreenState.HidingScreen:38", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("ScreenState.HidingScreen:38", RuleLog.HotSeconds))
             {
-                ModLog.Every("ScreenState.HidingScreen:38", 2d,
+                ModLog.Every("ScreenState.HidingScreen:38", RuleLog.HotSeconds,
                     $"ScreenState.HidingScreen: returns null (line 38) - inputs (player={player})");
             }
 

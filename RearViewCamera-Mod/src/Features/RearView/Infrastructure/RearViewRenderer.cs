@@ -89,9 +89,10 @@ internal sealed class RearViewRenderer
             Texture.format == WantedFormat())
         {
             bool ensure = IsCreated;
-            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.Ensure:71", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.Ensure:71", RuleLog.HotSeconds))
             {
-                ModLog.Every("RearViewRenderer.Ensure:71", 2d, $"RearViewRenderer.Ensure: returns {ensure} (line 71)");
+                ModLog.Every("RearViewRenderer.Ensure:71", RuleLog.HotSeconds,
+                    $"RearViewRenderer.Ensure: returns {ensure} (line 71)");
             }
 
             return ensure;
@@ -127,9 +128,9 @@ internal sealed class RearViewRenderer
     {
         if (_camera != null)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.EnsureCamera:90", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.EnsureCamera:90", RuleLog.HotSeconds))
             {
-                ModLog.Every("RearViewRenderer.EnsureCamera:90", 2d,
+                ModLog.Every("RearViewRenderer.EnsureCamera:90", RuleLog.HotSeconds,
                     $"RearViewRenderer.EnsureCamera: returns (line 90) - when _camera != null: _camera={_camera}");
             }
 
@@ -160,9 +161,9 @@ internal sealed class RearViewRenderer
         RenderTextureFormat format = WantedFormat();
         if (Texture != null && Texture.width == width && Texture.height == height && Texture.format == format)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.EnsureTexture:107", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.EnsureTexture:107", RuleLog.HotSeconds))
             {
-                ModLog.Every("RearViewRenderer.EnsureTexture:107", 2d,
+                ModLog.Every("RearViewRenderer.EnsureTexture:107", RuleLog.HotSeconds,
                     $"RearViewRenderer.EnsureTexture: returns (line 107) - inputs (width={width}, height={height})");
             }
 
@@ -205,9 +206,9 @@ internal sealed class RearViewRenderer
                    SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.ARGBHalf);
         {
             RenderTextureFormat wantedFormat = hdr ? RenderTextureFormat.ARGBHalf : RenderTextureFormat.ARGB32;
-            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.WantedFormat:139", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.WantedFormat:139", RuleLog.HotSeconds))
             {
-                ModLog.Every("RearViewRenderer.WantedFormat:139", 2d,
+                ModLog.Every("RearViewRenderer.WantedFormat:139", RuleLog.HotSeconds,
                     $"RearViewRenderer.WantedFormat: returns {wantedFormat} (line 139)");
             }
 
@@ -231,9 +232,9 @@ internal sealed class RearViewRenderer
 
         {
             Camera gameCameraNow = _gameCamera;
-            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.GameCameraNow:153", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.GameCameraNow:153", RuleLog.HotSeconds))
             {
-                ModLog.Every("RearViewRenderer.GameCameraNow:153", 2d,
+                ModLog.Every("RearViewRenderer.GameCameraNow:153", RuleLog.HotSeconds,
                     $"RearViewRenderer.GameCameraNow: returns {gameCameraNow} (line 153)");
             }
 
@@ -250,9 +251,9 @@ internal sealed class RearViewRenderer
         Camera game = _quality == RenderQuality.Plain ? null : GameCameraNow();
         if (game == null)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.ApplyCameraSettings:163", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.ApplyCameraSettings:163", RuleLog.HotSeconds))
             {
-                ModLog.Every("RearViewRenderer.ApplyCameraSettings:163", 2d,
+                ModLog.Every("RearViewRenderer.ApplyCameraSettings:163", RuleLog.HotSeconds,
                     $"RearViewRenderer.ApplyCameraSettings: returns (line 163) - when game == null: game={game}");
             }
 
@@ -274,9 +275,9 @@ internal sealed class RearViewRenderer
         string from = game.GetInstanceID().ToString();
         if (from == _copiedFrom)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.ApplyCameraSettings:177", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.ApplyCameraSettings:177", RuleLog.HotSeconds))
             {
-                ModLog.Every("RearViewRenderer.ApplyCameraSettings:177", 2d,
+                ModLog.Every("RearViewRenderer.ApplyCameraSettings:177", RuleLog.HotSeconds,
                     $"RearViewRenderer.ApplyCameraSettings: returns (line 177) - when from == _copiedFrom: " +
                     $"from={from}, _copiedFrom={_copiedFrom}");
             }
@@ -302,9 +303,9 @@ internal sealed class RearViewRenderer
         if (_camera == null || Texture == null)
         {
             bool renderIfDue = _camera != null && Texture != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.RenderIfDue:190", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.RenderIfDue:190", RuleLog.HotSeconds))
             {
-                ModLog.Every("RearViewRenderer.RenderIfDue:190", 2d,
+                ModLog.Every("RearViewRenderer.RenderIfDue:190", RuleLog.HotSeconds,
                     $"RearViewRenderer.RenderIfDue: returns {renderIfDue} (line 190)");
             }
 
@@ -314,9 +315,9 @@ internal sealed class RearViewRenderer
         if (Time.unscaledTime < _nextRenderTime)
         {
             bool renderIfDueResult = _nextRenderTime <= Time.unscaledTime;
-            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.RenderIfDue:191", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.RenderIfDue:191", RuleLog.HotSeconds))
             {
-                ModLog.Every("RearViewRenderer.RenderIfDue:191", 2d,
+                ModLog.Every("RearViewRenderer.RenderIfDue:191", RuleLog.HotSeconds,
                     $"RearViewRenderer.RenderIfDue: returns {renderIfDueResult} (line 191)");
             }
 
@@ -326,9 +327,9 @@ internal sealed class RearViewRenderer
         _nextRenderTime = Time.unscaledTime + 1f / Mathf.Max(1, ModSettings.UpdateFps.Value);
         {
             bool renderIfDueValue = PlaceAndRender();
-            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.RenderIfDue:193", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.RenderIfDue:193", RuleLog.HotSeconds))
             {
-                ModLog.Every("RearViewRenderer.RenderIfDue:193", 2d,
+                ModLog.Every("RearViewRenderer.RenderIfDue:193", RuleLog.HotSeconds,
                     $"RearViewRenderer.RenderIfDue: returns {renderIfDueValue} (line 193)");
             }
 
@@ -352,9 +353,9 @@ internal sealed class RearViewRenderer
             _warnedNoPlayer = true;
             {
                 bool placeAndRender = player != null;
-                if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.PlaceAndRender:205", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.PlaceAndRender:205", RuleLog.HotSeconds))
                 {
-                    ModLog.Every("RearViewRenderer.PlaceAndRender:205", 2d,
+                    ModLog.Every("RearViewRenderer.PlaceAndRender:205", RuleLog.HotSeconds,
                         $"RearViewRenderer.PlaceAndRender: returns {placeAndRender} (line 205)");
                 }
 
@@ -410,9 +411,9 @@ internal sealed class RearViewRenderer
 
         {
             bool placeAndRenderResult = Renders > 0;
-            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.PlaceAndRender:233", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.PlaceAndRender:233", RuleLog.HotSeconds))
             {
-                ModLog.Every("RearViewRenderer.PlaceAndRender:233", 2d,
+                ModLog.Every("RearViewRenderer.PlaceAndRender:233", RuleLog.HotSeconds,
                     $"RearViewRenderer.PlaceAndRender: returns {placeAndRenderResult} (line 233)");
             }
 
@@ -422,9 +423,9 @@ internal sealed class RearViewRenderer
 
     internal static Vector3 OutOfTerrain(Vector3 eye, Vector3 wanted)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.OutOfTerrain", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.OutOfTerrain", RuleLog.HotSeconds))
         {
-            ModLog.Every("RearViewRenderer.OutOfTerrain", 2d,
+            ModLog.Every("RearViewRenderer.OutOfTerrain", RuleLog.HotSeconds,
                 $"RearViewRenderer.OutOfTerrain(eye={eye}, wanted={wanted})");
         }
 
@@ -456,9 +457,9 @@ internal sealed class RearViewRenderer
 
         {
             Vector3 outOfTerrain = wanted;
-            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.OutOfTerrain:259", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.OutOfTerrain:259", RuleLog.HotSeconds))
             {
-                ModLog.Every("RearViewRenderer.OutOfTerrain:259", 2d,
+                ModLog.Every("RearViewRenderer.OutOfTerrain:259", RuleLog.HotSeconds,
                     $"RearViewRenderer.OutOfTerrain: returns {outOfTerrain} (line 259)");
             }
 
@@ -472,9 +473,9 @@ internal sealed class RearViewRenderer
         if (_camera == null && Texture == null)
         {
             bool release = !IsCreated;
-            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.Release:265", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.Release:265", RuleLog.HotSeconds))
             {
-                ModLog.Every("RearViewRenderer.Release:265", 2d,
+                ModLog.Every("RearViewRenderer.Release:265", RuleLog.HotSeconds,
                     $"RearViewRenderer.Release: returns {release} (line 265)");
             }
 
@@ -495,9 +496,9 @@ internal sealed class RearViewRenderer
         _sameSizeRebuilds = 0;
         {
             bool releaseResult = !IsCreated;
-            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.Release:276", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.Release:276", RuleLog.HotSeconds))
             {
-                ModLog.Every("RearViewRenderer.Release:276", 2d,
+                ModLog.Every("RearViewRenderer.Release:276", RuleLog.HotSeconds,
                     $"RearViewRenderer.Release: returns {releaseResult} (line 276)");
             }
 
@@ -507,17 +508,17 @@ internal sealed class RearViewRenderer
 
     private void ReleaseTexture()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.ReleaseTexture", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.ReleaseTexture", RuleLog.HotSeconds))
         {
-            ModLog.Every("RearViewRenderer.ReleaseTexture", 2d,
+            ModLog.Every("RearViewRenderer.ReleaseTexture", RuleLog.HotSeconds,
                 $"RearViewRenderer.ReleaseTexture() - texture={Texture != null}, camera={_camera != null}");
         }
 
         if (Texture == null)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.ReleaseTexture:282", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RearViewRenderer.ReleaseTexture:282", RuleLog.HotSeconds))
             {
-                ModLog.Every("RearViewRenderer.ReleaseTexture:282", 2d,
+                ModLog.Every("RearViewRenderer.ReleaseTexture:282", RuleLog.HotSeconds,
                     $"RearViewRenderer.ReleaseTexture: returns (line 282) - when _texture == null: _texture={Texture}");
             }
 

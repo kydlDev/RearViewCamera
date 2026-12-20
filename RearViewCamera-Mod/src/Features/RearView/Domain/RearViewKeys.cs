@@ -35,7 +35,7 @@ internal struct RearViewKeys
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("RearViewKeys.ToString", 2d,
+            RuleLog.Every("RearViewKeys.ToString", RuleLog.HotSeconds,
                 $"RearViewKeys.ToString() - small held={SmallHeld}, full held={FullHeld}");
         }
 
@@ -45,7 +45,8 @@ internal struct RearViewKeys
                               ", screen hidden " + ScreenHidden;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("RearViewKeys.ToString:25", 2d, $"RearViewKeys.ToString: returns {toString} (line 25)");
+                RuleLog.Every("RearViewKeys.ToString:25", RuleLog.HotSeconds,
+                    $"RearViewKeys.ToString: returns {toString} (line 25)");
             }
 
             return toString;

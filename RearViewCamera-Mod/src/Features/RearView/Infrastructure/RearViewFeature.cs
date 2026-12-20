@@ -18,9 +18,10 @@ internal sealed class RearViewFeature : IFeature
     public bool IsEnabled()
     {
         bool isEnabled = ModSettings.On;
-        if (RuleLog.IsOn() && ModLog.IsDue("RearViewFeature.IsEnabled", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("RearViewFeature.IsEnabled", RuleLog.HotSeconds))
         {
-            ModLog.Every("RearViewFeature.IsEnabled", 2d, $"RearViewFeature.IsEnabled: returns {isEnabled}");
+            ModLog.Every("RearViewFeature.IsEnabled", RuleLog.HotSeconds,
+                $"RearViewFeature.IsEnabled: returns {isEnabled}");
         }
 
         return isEnabled;

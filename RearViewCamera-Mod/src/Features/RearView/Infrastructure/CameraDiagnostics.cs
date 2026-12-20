@@ -23,9 +23,9 @@ internal static class CameraDiagnostics
         if (_written)
         {
             bool writeOnce = _written;
-            if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.WriteOnce:21", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.WriteOnce:21", RuleLog.HotSeconds))
             {
-                ModLog.Every("CameraDiagnostics.WriteOnce:21", 2d,
+                ModLog.Every("CameraDiagnostics.WriteOnce:21", RuleLog.HotSeconds,
                     $"CameraDiagnostics.WriteOnce: returns {writeOnce} (line 21)");
             }
 
@@ -79,9 +79,9 @@ internal static class CameraDiagnostics
         _written = true;
         {
             bool writeOnceResult = _written;
-            if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.WriteOnce:48", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.WriteOnce:48", RuleLog.HotSeconds))
             {
-                ModLog.Every("CameraDiagnostics.WriteOnce:48", 2d,
+                ModLog.Every("CameraDiagnostics.WriteOnce:48", RuleLog.HotSeconds,
                     $"CameraDiagnostics.WriteOnce: returns {writeOnceResult} (line 48)");
             }
 
@@ -91,9 +91,9 @@ internal static class CameraDiagnostics
 
     private static string Describe(Camera c)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.Describe", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.Describe", RuleLog.HotSeconds))
         {
-            ModLog.Every("CameraDiagnostics.Describe", 2d, $"CameraDiagnostics.Describe(c={c})");
+            ModLog.Every("CameraDiagnostics.Describe", RuleLog.HotSeconds, $"CameraDiagnostics.Describe(c={c})");
         }
 
         return "enabled " + c.enabled + ", depth " + c.depth + ", path " + c.renderingPath + " (actual " +
@@ -110,9 +110,10 @@ internal static class CameraDiagnostics
 
     private static string CommandBuffers(Camera c)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.CommandBuffers", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.CommandBuffers", RuleLog.HotSeconds))
         {
-            ModLog.Every("CameraDiagnostics.CommandBuffers", 2d, $"CameraDiagnostics.CommandBuffers(c={c})");
+            ModLog.Every("CameraDiagnostics.CommandBuffers", RuleLog.HotSeconds,
+                $"CameraDiagnostics.CommandBuffers(c={c})");
         }
 
         var sb = new StringBuilder();
@@ -135,9 +136,9 @@ internal static class CameraDiagnostics
 
         {
             string commandBuffers = sb.Length > 0 ? sb.ToString() : "none";
-            if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.CommandBuffers:73", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.CommandBuffers:73", RuleLog.HotSeconds))
             {
-                ModLog.Every("CameraDiagnostics.CommandBuffers:73", 2d,
+                ModLog.Every("CameraDiagnostics.CommandBuffers:73", RuleLog.HotSeconds,
                     $"CameraDiagnostics.CommandBuffers: returns {commandBuffers} (line 73)");
             }
 
@@ -147,9 +148,9 @@ internal static class CameraDiagnostics
 
     private static string Components(GameObject go)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.Components", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.Components", RuleLog.HotSeconds))
         {
-            ModLog.Every("CameraDiagnostics.Components", 2d, $"CameraDiagnostics.Components(go={go})");
+            ModLog.Every("CameraDiagnostics.Components", RuleLog.HotSeconds, $"CameraDiagnostics.Components(go={go})");
         }
 
         var sb = new StringBuilder();
@@ -172,9 +173,9 @@ internal static class CameraDiagnostics
 
         {
             string toString = sb.ToString().TrimEnd(',', ' ');
-            if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.Components:87", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.Components:87", RuleLog.HotSeconds))
             {
-                ModLog.Every("CameraDiagnostics.Components:87", 2d,
+                ModLog.Every("CameraDiagnostics.Components:87", RuleLog.HotSeconds,
                     $"CameraDiagnostics.Components: returns {toString} (line 87)");
             }
 
@@ -184,9 +185,9 @@ internal static class CameraDiagnostics
 
     private static string LayerCull(Camera c)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.LayerCull", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.LayerCull", RuleLog.HotSeconds))
         {
-            ModLog.Every("CameraDiagnostics.LayerCull", 2d, $"CameraDiagnostics.LayerCull(c={c})");
+            ModLog.Every("CameraDiagnostics.LayerCull", RuleLog.HotSeconds, $"CameraDiagnostics.LayerCull(c={c})");
         }
 
         var sb = new StringBuilder();
@@ -201,9 +202,9 @@ internal static class CameraDiagnostics
 
         {
             string layerCull = sb.Length > 0 ? sb.ToString() : "none";
-            if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.LayerCull:97", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.LayerCull:97", RuleLog.HotSeconds))
             {
-                ModLog.Every("CameraDiagnostics.LayerCull:97", 2d,
+                ModLog.Every("CameraDiagnostics.LayerCull:97", RuleLog.HotSeconds,
                     $"CameraDiagnostics.LayerCull: returns {layerCull} (line 97)");
             }
 
@@ -213,9 +214,9 @@ internal static class CameraDiagnostics
 
     private static string Path(Transform t)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.Path", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.Path", RuleLog.HotSeconds))
         {
-            ModLog.Every("CameraDiagnostics.Path", 2d, $"CameraDiagnostics.Path(t={t})");
+            ModLog.Every("CameraDiagnostics.Path", RuleLog.HotSeconds, $"CameraDiagnostics.Path(t={t})");
         }
 
         string p = t.name;
@@ -226,9 +227,9 @@ internal static class CameraDiagnostics
 
         {
             string pathResult = p;
-            if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.Path:105", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.Path:105", RuleLog.HotSeconds))
             {
-                ModLog.Every("CameraDiagnostics.Path:105", 2d,
+                ModLog.Every("CameraDiagnostics.Path:105", RuleLog.HotSeconds,
                     $"CameraDiagnostics.Path: returns {pathResult} (line 105)");
             }
 

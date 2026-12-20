@@ -13,10 +13,13 @@ namespace RearViewCamera.Core;
 /// </summary>
 public static class RuleLog
 {
+    /// <summary>Where the lines go (ModLog.Verbose in the game; null in the unit tests).</summary>
+    /// <summary>Seconds between two lines of the same hot-path log key.</summary>
+    public const double HotSeconds = 2d;
+
     private static readonly Dictionary<string, long> LastWritten = new();
     private static readonly Stopwatch Clock = Stopwatch.StartNew();
 
-    /// <summary>Where the lines go (ModLog.Verbose in the game; null in the unit tests).</summary>
     public static Action<string> Sink { get; set; }
 
     /// <summary>Whether debug logging is on ([DebugLog] Enable in the game; null = off).</summary>

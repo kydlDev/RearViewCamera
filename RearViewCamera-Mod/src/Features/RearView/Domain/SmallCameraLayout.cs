@@ -24,7 +24,7 @@ internal struct HudRect
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("HudRect.SameAs", 2d, $"HudRect.SameAs(o={o})");
+            RuleLog.Every("HudRect.SameAs", RuleLog.HotSeconds, $"HudRect.SameAs(o={o})");
         }
 
         {
@@ -32,7 +32,7 @@ internal struct HudRect
                        Math.Abs(Height - o.Height) < 0.5f;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("HudRect.SameAs:23", 2d, $"HudRect.SameAs: returns {abs} (line 23)");
+                RuleLog.Every("HudRect.SameAs:23", RuleLog.HotSeconds, $"HudRect.SameAs: returns {abs} (line 23)");
             }
 
             return abs;
@@ -43,7 +43,8 @@ internal struct HudRect
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("HudRect.ToString", 2d, $"HudRect.ToString() - {Width:F0}x{Height:F0} at ({X:F0}, {Y:F0})");
+            RuleLog.Every("HudRect.ToString", RuleLog.HotSeconds,
+                $"HudRect.ToString() - {Width:F0}x{Height:F0} at ({X:F0}, {Y:F0})");
         }
 
         return Width.ToString("F0") + "x" + Height.ToString("F0") + " px at (" + X.ToString("F0") + ", " +
@@ -81,7 +82,7 @@ internal readonly struct MinimapAnchor
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("MinimapAnchor.MinimapAnchor", 2d,
+            RuleLog.Every("MinimapAnchor.MinimapAnchor", RuleLog.HotSeconds,
                 $"MinimapAnchor.MinimapAnchor(right={right}, bottom={bottom}, gap={gap}, margin={margin})");
         }
 
@@ -113,14 +114,15 @@ internal static class SmallCameraLayout
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("SmallCameraLayout.ClampHeight", 2d, $"SmallCameraLayout.ClampHeight(height={height})");
+            RuleLog.Every("SmallCameraLayout.ClampHeight", RuleLog.HotSeconds,
+                $"SmallCameraLayout.ClampHeight(height={height})");
         }
 
         {
             int clampHeight = Math.Max(MinHeight, Math.Min(MaxHeight, height));
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("SmallCameraLayout.ClampHeight:74", 2d,
+                RuleLog.Every("SmallCameraLayout.ClampHeight:74", RuleLog.HotSeconds,
                     $"SmallCameraLayout.ClampHeight: returns {clampHeight} (line 74)");
             }
 

@@ -24,7 +24,7 @@ internal static class OccluderLift
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("OccluderLift.For", 2d,
+            RuleLog.Every("OccluderLift.For", RuleLog.HotSeconds,
                 $"OccluderLift.For(eyeY={eyeY}, occluderTopY={occluderTopY}, clearance={clearance}, " +
                 $"maxRaise={maxRaise}, lookAhead={lookAhead})");
         }
@@ -41,7 +41,7 @@ internal static class OccluderLift
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("OccluderLift.Toward", 2d,
+            RuleLog.Every("OccluderLift.Toward", RuleLog.HotSeconds,
                 $"OccluderLift.Toward(current={current}, target={target}, speed={speed}, seconds={seconds})");
         }
 
@@ -52,7 +52,8 @@ internal static class OccluderLift
             float toward = target;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("OccluderLift.Toward:33", 2d, $"OccluderLift.Toward: returns {toward} (line 33)");
+                RuleLog.Every("OccluderLift.Toward:33", RuleLog.HotSeconds,
+                    $"OccluderLift.Toward: returns {toward} (line 33)");
             }
 
             return toward;
@@ -62,7 +63,8 @@ internal static class OccluderLift
             float towardResult = current + Math.Sign(target - current) * step;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("OccluderLift.Toward:34", 2d, $"OccluderLift.Toward: returns {towardResult} (line 34)");
+                RuleLog.Every("OccluderLift.Toward:34", RuleLog.HotSeconds,
+                    $"OccluderLift.Toward: returns {towardResult} (line 34)");
             }
 
             return towardResult;

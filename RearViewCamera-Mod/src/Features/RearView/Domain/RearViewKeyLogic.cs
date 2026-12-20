@@ -64,7 +64,8 @@ internal sealed class RearViewKeyLogic
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("RearViewKeyLogic.Step", 2d, $"RearViewKeyLogic.Step(keys={keys}, mode={mode})");
+            RuleLog.Every("RearViewKeyLogic.Step", RuleLog.HotSeconds,
+                $"RearViewKeyLogic.Step(keys={keys}, mode={mode})");
         }
 
         TrackModeChange(mode);
@@ -114,7 +115,8 @@ internal sealed class RearViewKeyLogic
             RearViewMode step = Current;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("RearViewKeyLogic.Step:78", 2d, $"RearViewKeyLogic.Step: returns {step} (line 78)");
+                RuleLog.Every("RearViewKeyLogic.Step:78", RuleLog.HotSeconds,
+                    $"RearViewKeyLogic.Step: returns {step} (line 78)");
             }
 
             return step;
@@ -126,7 +128,7 @@ internal sealed class RearViewKeyLogic
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("RearViewKeyLogic.Decide", 2d, $"RearViewKeyLogic.Decide(keys={keys})");
+            RuleLog.Every("RearViewKeyLogic.Decide", RuleLog.HotSeconds, $"RearViewKeyLogic.Decide(keys={keys})");
         }
 
         if (_mode == SmallCameraMode.Toggle && keys.SmallPressed)
@@ -142,7 +144,7 @@ internal sealed class RearViewKeyLogic
                 RearViewMode decide = RearViewMode.FullScreen;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("RearViewKeyLogic.Decide:90", 2d,
+                    RuleLog.Every("RearViewKeyLogic.Decide:90", RuleLog.HotSeconds,
                         $"RearViewKeyLogic.Decide: returns {decide} (line 90)");
                 }
 
@@ -157,7 +159,7 @@ internal sealed class RearViewKeyLogic
                 RearViewMode decideResult = RearViewMode.Small;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("RearViewKeyLogic.Decide:91", 2d,
+                    RuleLog.Every("RearViewKeyLogic.Decide:91", RuleLog.HotSeconds,
                         $"RearViewKeyLogic.Decide: returns {decideResult} (line 91)");
                 }
 
@@ -172,7 +174,7 @@ internal sealed class RearViewKeyLogic
                 RearViewMode decideValue = RearViewMode.Small;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("RearViewKeyLogic.Decide:92", 2d,
+                    RuleLog.Every("RearViewKeyLogic.Decide:92", RuleLog.HotSeconds,
                         $"RearViewKeyLogic.Decide: returns {decideValue} (line 92)");
                 }
 
@@ -185,7 +187,7 @@ internal sealed class RearViewKeyLogic
             RearViewMode decide2 = RearViewMode.Off;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("RearViewKeyLogic.Decide:94", 2d,
+                RuleLog.Every("RearViewKeyLogic.Decide:94", RuleLog.HotSeconds,
                     $"RearViewKeyLogic.Decide: returns {decide2} (line 94)");
             }
 
@@ -199,7 +201,8 @@ internal sealed class RearViewKeyLogic
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("RearViewKeyLogic.DecideOnMap", 2d, $"RearViewKeyLogic.DecideOnMap(keys={keys})");
+            RuleLog.Every("RearViewKeyLogic.DecideOnMap", RuleLog.HotSeconds,
+                $"RearViewKeyLogic.DecideOnMap(keys={keys})");
         }
 
         bool wasSmall = Current == RearViewMode.Small;
@@ -230,7 +233,7 @@ internal sealed class RearViewKeyLogic
                 RearViewMode decideOnMap = RearViewMode.Small;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("RearViewKeyLogic.DecideOnMap:119", 2d,
+                    RuleLog.Every("RearViewKeyLogic.DecideOnMap:119", RuleLog.HotSeconds,
                         $"RearViewKeyLogic.DecideOnMap: returns {decideOnMap} (line 119)");
                 }
 
@@ -247,7 +250,7 @@ internal sealed class RearViewKeyLogic
                 RearViewMode decideOnMapResult = RearViewMode.Small;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("RearViewKeyLogic.DecideOnMap:125", 2d,
+                    RuleLog.Every("RearViewKeyLogic.DecideOnMap:125", RuleLog.HotSeconds,
                         $"RearViewKeyLogic.DecideOnMap: returns {decideOnMapResult} (line 125)");
                 }
 
@@ -260,7 +263,7 @@ internal sealed class RearViewKeyLogic
             RearViewMode decideOnMapValue = RearViewMode.Off;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("RearViewKeyLogic.DecideOnMap:128", 2d,
+                RuleLog.Every("RearViewKeyLogic.DecideOnMap:128", RuleLog.HotSeconds,
                     $"RearViewKeyLogic.DecideOnMap: returns {decideOnMapValue} (line 128)");
             }
 
@@ -273,7 +276,7 @@ internal sealed class RearViewKeyLogic
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("RearViewKeyLogic.KeptMode", 2d,
+            RuleLog.Every("RearViewKeyLogic.KeptMode", RuleLog.HotSeconds,
                 $"RearViewKeyLogic.KeptMode() - mode={_mode}, toggle on={ToggleOn}");
         }
 
@@ -281,7 +284,7 @@ internal sealed class RearViewKeyLogic
             RearViewMode keptMode = _mode == SmallCameraMode.Toggle && ToggleOn ? RearViewMode.Small : RearViewMode.Off;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("RearViewKeyLogic.KeptMode:135", 2d,
+                RuleLog.Every("RearViewKeyLogic.KeptMode:135", RuleLog.HotSeconds,
                     $"RearViewKeyLogic.KeptMode: returns {keptMode} (line 135)");
             }
 
@@ -293,14 +296,15 @@ internal sealed class RearViewKeyLogic
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("RearViewKeyLogic.TrackModeChange", 2d, $"RearViewKeyLogic.TrackModeChange(mode={mode})");
+            RuleLog.Every("RearViewKeyLogic.TrackModeChange", RuleLog.HotSeconds,
+                $"RearViewKeyLogic.TrackModeChange(mode={mode})");
         }
 
         if (_modeKnown && mode == _mode)
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("RearViewKeyLogic.TrackModeChange:141", 2d,
+                RuleLog.Every("RearViewKeyLogic.TrackModeChange:141", RuleLog.HotSeconds,
                     $"RearViewKeyLogic.TrackModeChange: returns (line 141) - inputs (mode={mode})");
             }
 

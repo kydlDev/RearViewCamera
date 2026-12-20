@@ -48,9 +48,9 @@ internal sealed class KeyBindings
         if (sig == _checkedFor)
         {
             bool checkIfNeeded = sig != _checkedFor;
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.CheckIfNeeded:38", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.CheckIfNeeded:38", RuleLog.HotSeconds))
             {
-                ModLog.Every("KeyBindings.CheckIfNeeded:38", 2d,
+                ModLog.Every("KeyBindings.CheckIfNeeded:38", RuleLog.HotSeconds,
                     $"KeyBindings.CheckIfNeeded: returns {checkIfNeeded} (line 38)");
             }
 
@@ -77,9 +77,9 @@ internal sealed class KeyBindings
             Owner(owners, FullBackup, SmallKey));
         {
             bool checkIfNeededResult = sig == _checkedFor;
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.CheckIfNeeded:52", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.CheckIfNeeded:52", RuleLog.HotSeconds))
             {
-                ModLog.Every("KeyBindings.CheckIfNeeded:52", 2d,
+                ModLog.Every("KeyBindings.CheckIfNeeded:52", RuleLog.HotSeconds,
                     $"KeyBindings.CheckIfNeeded: returns {checkIfNeededResult} (line 52)");
             }
 
@@ -89,18 +89,19 @@ internal sealed class KeyBindings
 
     private static string Owner(Dictionary<KeyCode, string> owners, KeyCode key, KeyCode ourOther)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.Owner", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.Owner", RuleLog.HotSeconds))
         {
-            ModLog.Every("KeyBindings.Owner", 2d,
+            ModLog.Every("KeyBindings.Owner", RuleLog.HotSeconds,
                 $"KeyBindings.Owner(owners={owners}, key={key}, ourOther={ourOther})");
         }
 
         if (owners.TryGetValue(key, out string who))
         {
             string ownerResult = who;
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.Owner:58", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.Owner:58", RuleLog.HotSeconds))
             {
-                ModLog.Every("KeyBindings.Owner:58", 2d, $"KeyBindings.Owner: returns {ownerResult} (line 58)");
+                ModLog.Every("KeyBindings.Owner:58", RuleLog.HotSeconds,
+                    $"KeyBindings.Owner: returns {ownerResult} (line 58)");
             }
 
             return ownerResult;
@@ -108,9 +109,10 @@ internal sealed class KeyBindings
 
         {
             string ownerValue = key == ourOther ? "RearViewCamera's other key" : "?";
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.Owner:59", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.Owner:59", RuleLog.HotSeconds))
             {
-                ModLog.Every("KeyBindings.Owner:59", 2d, $"KeyBindings.Owner: returns {ownerValue} (line 59)");
+                ModLog.Every("KeyBindings.Owner:59", RuleLog.HotSeconds,
+                    $"KeyBindings.Owner: returns {ownerValue} (line 59)");
             }
 
             return ownerValue;
@@ -121,9 +123,9 @@ internal sealed class KeyBindings
     /// null when the key works.
     internal string NoticeFor(KeyCode pressed)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.NoticeFor", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.NoticeFor", RuleLog.HotSeconds))
         {
-            ModLog.Every("KeyBindings.NoticeFor", 2d, $"KeyBindings.NoticeFor(pressed={pressed})");
+            ModLog.Every("KeyBindings.NoticeFor", RuleLog.HotSeconds, $"KeyBindings.NoticeFor(pressed={pressed})");
         }
 
         KeyCode small = ModSettings.SmallCameraKey.Value.MainKey, full = ModSettings.FullScreenKey.Value.MainKey;
@@ -131,9 +133,10 @@ internal sealed class KeyBindings
         {
             string noticeFor = Loc.T("rearviewcamera_notice_key_off", small.ToString(), Owner(_owners, small, full),
                 SmallBackup.ToString(), Owner(_owners, SmallBackup, full), "SmallCameraKey");
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.NoticeFor:68", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.NoticeFor:68", RuleLog.HotSeconds))
             {
-                ModLog.Every("KeyBindings.NoticeFor:68", 2d, $"KeyBindings.NoticeFor: returns {noticeFor} (line 68)");
+                ModLog.Every("KeyBindings.NoticeFor:68", RuleLog.HotSeconds,
+                    $"KeyBindings.NoticeFor: returns {noticeFor} (line 68)");
             }
 
             return noticeFor;
@@ -144,9 +147,9 @@ internal sealed class KeyBindings
             string noticeForResult = Loc.T("rearviewcamera_notice_key_off", full.ToString(),
                 Owner(_owners, full, SmallKey), FullBackup.ToString(), Owner(_owners, FullBackup, SmallKey),
                 "FullScreenKey");
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.NoticeFor:70", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.NoticeFor:70", RuleLog.HotSeconds))
             {
-                ModLog.Every("KeyBindings.NoticeFor:70", 2d,
+                ModLog.Every("KeyBindings.NoticeFor:70", RuleLog.HotSeconds,
                     $"KeyBindings.NoticeFor: returns {noticeForResult} (line 70)");
             }
 
@@ -154,9 +157,9 @@ internal sealed class KeyBindings
         }
 
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.NoticeFor:71", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.NoticeFor:71", RuleLog.HotSeconds))
             {
-                ModLog.Every("KeyBindings.NoticeFor:71", 2d,
+                ModLog.Every("KeyBindings.NoticeFor:71", RuleLog.HotSeconds,
                     $"KeyBindings.NoticeFor: returns null (line 71) - inputs (pressed={pressed})");
             }
 
@@ -180,9 +183,9 @@ internal sealed class KeyBindings
 
         if (msg == null)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.Tell:81", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.Tell:81", RuleLog.HotSeconds))
             {
-                ModLog.Every("KeyBindings.Tell:81", 2d,
+                ModLog.Every("KeyBindings.Tell:81", RuleLog.HotSeconds,
                     $"KeyBindings.Tell: returns (line 81) - inputs (entry={entry}, configured={configured}, " +
                     $"backup={backup}, state={state}, owner={owner}, backupOwner={backupOwner})");
             }
@@ -264,16 +267,16 @@ internal sealed class KeyBindings
 
     private static bool HasModifiers(KeyboardShortcut ks)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.HasModifiers", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.HasModifiers", RuleLog.HotSeconds))
         {
-            ModLog.Every("KeyBindings.HasModifiers", 2d, $"KeyBindings.HasModifiers(ks={ks})");
+            ModLog.Every("KeyBindings.HasModifiers", RuleLog.HotSeconds, $"KeyBindings.HasModifiers(ks={ks})");
         }
 
         {
             bool firstOrDefault = ks.Modifiers.FirstOrDefault() != KeyCode.None;
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.HasModifiers:120", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.HasModifiers:120", RuleLog.HotSeconds))
             {
-                ModLog.Every("KeyBindings.HasModifiers:120", 2d,
+                ModLog.Every("KeyBindings.HasModifiers:120", RuleLog.HotSeconds,
                     $"KeyBindings.HasModifiers: returns {firstOrDefault} (line 120)");
             }
 
@@ -306,9 +309,9 @@ internal sealed class KeyBindings
 
         if (!(ButtonsField.GetValue(z) is IDictionary buttons))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.GameBindings:142", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.GameBindings:142", RuleLog.HotSeconds))
             {
-                ModLog.Every("KeyBindings.GameBindings:142", 2d,
+                ModLog.Every("KeyBindings.GameBindings:142", RuleLog.HotSeconds,
                     $"KeyBindings.GameBindings: returns 0 (line 142) - inputs (wanted={wanted}, owners={owners})");
             }
 

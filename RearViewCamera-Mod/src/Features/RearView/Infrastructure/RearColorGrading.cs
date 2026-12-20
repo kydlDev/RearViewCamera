@@ -35,9 +35,10 @@ internal sealed class RearColorGrading
         if (rear == null)
         {
             bool attach = Active;
-            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Attach:30", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Attach:30", RuleLog.HotSeconds))
             {
-                ModLog.Every("RearColorGrading.Attach:30", 2d, $"RearColorGrading.Attach: returns {attach} (line 30)");
+                ModLog.Every("RearColorGrading.Attach:30", RuleLog.HotSeconds,
+                    $"RearColorGrading.Attach: returns {attach} (line 30)");
             }
 
             return attach;
@@ -46,9 +47,9 @@ internal sealed class RearColorGrading
         if (Active && _behaviour.gameObject == rear.gameObject)
         {
             bool attachResult = Active;
-            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Attach:31", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Attach:31", RuleLog.HotSeconds))
             {
-                ModLog.Every("RearColorGrading.Attach:31", 2d,
+                ModLog.Every("RearColorGrading.Attach:31", RuleLog.HotSeconds,
                     $"RearColorGrading.Attach: returns {attachResult} (line 31)");
             }
 
@@ -68,9 +69,9 @@ internal sealed class RearColorGrading
         _behaviour.profile = _copy;
         {
             bool attachValue = Active;
-            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Attach:41", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Attach:41", RuleLog.HotSeconds))
             {
-                ModLog.Every("RearColorGrading.Attach:41", 2d,
+                ModLog.Every("RearColorGrading.Attach:41", RuleLog.HotSeconds,
                     $"RearColorGrading.Attach: returns {attachValue} (line 41)");
             }
 
@@ -86,9 +87,9 @@ internal sealed class RearColorGrading
         if (!Active || Time.unscaledTime < _nextRefresh)
         {
             bool refresh = Active;
-            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Refresh:48", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Refresh:48", RuleLog.HotSeconds))
             {
-                ModLog.Every("RearColorGrading.Refresh:48", 2d,
+                ModLog.Every("RearColorGrading.Refresh:48", RuleLog.HotSeconds,
                     $"RearColorGrading.Refresh: returns {refresh} (line 48)");
             }
 
@@ -101,9 +102,9 @@ internal sealed class RearColorGrading
         if (profile == null)
         {
             bool refreshResult = Active;
-            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Refresh:52", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Refresh:52", RuleLog.HotSeconds))
             {
-                ModLog.Every("RearColorGrading.Refresh:52", 2d,
+                ModLog.Every("RearColorGrading.Refresh:52", RuleLog.HotSeconds,
                     $"RearColorGrading.Refresh: returns {refreshResult} (line 52)");
             }
 
@@ -114,9 +115,9 @@ internal sealed class RearColorGrading
         if (profile == _source && sig == _signature)
         {
             bool refreshValue = Active;
-            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Refresh:54", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Refresh:54", RuleLog.HotSeconds))
             {
-                ModLog.Every("RearColorGrading.Refresh:54", 2d,
+                ModLog.Every("RearColorGrading.Refresh:54", RuleLog.HotSeconds,
                     $"RearColorGrading.Refresh: returns {refreshValue} (line 54)");
             }
 
@@ -130,9 +131,9 @@ internal sealed class RearColorGrading
         _behaviour.profile = _copy;
         {
             bool refresh2 = Active && _signature == sig;
-            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Refresh:59", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Refresh:59", RuleLog.HotSeconds))
             {
-                ModLog.Every("RearColorGrading.Refresh:59", 2d,
+                ModLog.Every("RearColorGrading.Refresh:59", RuleLog.HotSeconds,
                     $"RearColorGrading.Refresh: returns {refresh2} (line 59)");
             }
 
@@ -168,9 +169,9 @@ internal sealed class RearColorGrading
     /// What the rear view takes from the game profile: colour grading / LUT on-off and the basic grading values.
     private static string Signature(PostProcessingProfile p)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Signature", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Signature", RuleLog.HotSeconds))
         {
-            ModLog.Every("RearColorGrading.Signature", 2d, $"RearColorGrading.Signature(p={p})");
+            ModLog.Every("RearColorGrading.Signature", RuleLog.HotSeconds, $"RearColorGrading.Signature(p={p})");
         }
 
         ColorGradingModel.BasicSettings b = p.colorGrading.settings.basic;
@@ -205,9 +206,10 @@ internal sealed class RearColorGrading
 
     private static void KeepColourOnly(PostProcessingProfile p)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.KeepColourOnly", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.KeepColourOnly", RuleLog.HotSeconds))
         {
-            ModLog.Every("RearColorGrading.KeepColourOnly", 2d, $"RearColorGrading.KeepColourOnly(p={p})");
+            ModLog.Every("RearColorGrading.KeepColourOnly", RuleLog.HotSeconds,
+                $"RearColorGrading.KeepColourOnly(p={p})");
         }
 
         p.debugViews.enabled = false;
@@ -228,18 +230,18 @@ internal sealed class RearColorGrading
 
     private static string Enabled(PostProcessingProfile p)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Enabled", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Enabled", RuleLog.HotSeconds))
         {
-            ModLog.Every("RearColorGrading.Enabled", 2d, $"RearColorGrading.Enabled(p={p})");
+            ModLog.Every("RearColorGrading.Enabled", RuleLog.HotSeconds, $"RearColorGrading.Enabled(p={p})");
         }
 
         var sb = new StringBuilder();
 
         void Add(string n, bool on)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Add", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Add", RuleLog.HotSeconds))
             {
-                ModLog.Every("RearColorGrading.Add", 2d, $"RearColorGrading.Add(n={n}, on={on})");
+                ModLog.Every("RearColorGrading.Add", RuleLog.HotSeconds, $"RearColorGrading.Add(n={n}, on={on})");
             }
 
             if (on)
@@ -264,9 +266,9 @@ internal sealed class RearColorGrading
         Add("dithering", p.dithering.enabled);
         {
             string enabledResult = sb.Length > 0 ? sb.ToString() : "nothing";
-            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Enabled:128", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Enabled:128", RuleLog.HotSeconds))
             {
-                ModLog.Every("RearColorGrading.Enabled:128", 2d,
+                ModLog.Every("RearColorGrading.Enabled:128", RuleLog.HotSeconds,
                     $"RearColorGrading.Enabled: returns {enabledResult} (line 128)");
             }
 

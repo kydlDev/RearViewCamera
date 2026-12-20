@@ -18,7 +18,7 @@ internal static class FullScreenSize
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("FullScreenSize.For", 2d,
+            RuleLog.Every("FullScreenSize.For", RuleLog.HotSeconds,
                 $"FullScreenSize.For(screenWidth={screenWidth}, screenHeight={screenHeight}, maxHeight={maxHeight})");
         }
 

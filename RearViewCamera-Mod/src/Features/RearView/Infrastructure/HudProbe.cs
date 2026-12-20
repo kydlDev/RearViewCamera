@@ -30,9 +30,9 @@ internal sealed class HudProbe
         if (!Resolve() || !_iconRoot.gameObject.activeInHierarchy)
         {
             bool tryStatusIcons = rect.Width > 0f;
-            if (RuleLog.IsOn() && ModLog.IsDue("HudProbe.TryStatusIcons:27", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HudProbe.TryStatusIcons:27", RuleLog.HotSeconds))
             {
-                ModLog.Every("HudProbe.TryStatusIcons:27", 2d,
+                ModLog.Every("HudProbe.TryStatusIcons:27", RuleLog.HotSeconds,
                     $"HudProbe.TryStatusIcons: returns {tryStatusIcons} (line 27)");
             }
 
@@ -73,9 +73,9 @@ internal sealed class HudProbe
         if (count == 0)
         {
             bool tryStatusIconsResult = count > 0;
-            if (RuleLog.IsOn() && ModLog.IsDue("HudProbe.TryStatusIcons:47", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HudProbe.TryStatusIcons:47", RuleLog.HotSeconds))
             {
-                ModLog.Every("HudProbe.TryStatusIcons:47", 2d,
+                ModLog.Every("HudProbe.TryStatusIcons:47", RuleLog.HotSeconds,
                     $"HudProbe.TryStatusIcons: returns {tryStatusIconsResult} (line 47)");
             }
 
@@ -85,9 +85,9 @@ internal sealed class HudProbe
         rect = new HudRect { X = minX, Y = minY, Width = maxX - minX, Height = maxY - minY };
         {
             bool tryStatusIconsValue = rect.Width > 0f && rect.Height > 0f;
-            if (RuleLog.IsOn() && ModLog.IsDue("HudProbe.TryStatusIcons:49", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HudProbe.TryStatusIcons:49", RuleLog.HotSeconds))
             {
-                ModLog.Every("HudProbe.TryStatusIcons:49", 2d,
+                ModLog.Every("HudProbe.TryStatusIcons:49", RuleLog.HotSeconds,
                     $"HudProbe.TryStatusIcons: returns {tryStatusIconsValue} (line 49)");
             }
 
@@ -103,9 +103,9 @@ internal sealed class HudProbe
         if (!Resolve() || _canvas == null)
         {
             bool tryHudCanvasOrder = _canvas != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("HudProbe.TryHudCanvasOrder:58", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HudProbe.TryHudCanvasOrder:58", RuleLog.HotSeconds))
             {
-                ModLog.Every("HudProbe.TryHudCanvasOrder:58", 2d,
+                ModLog.Every("HudProbe.TryHudCanvasOrder:58", RuleLog.HotSeconds,
                     $"HudProbe.TryHudCanvasOrder: returns {tryHudCanvasOrder} (line 58)");
             }
 
@@ -116,9 +116,9 @@ internal sealed class HudProbe
         order = root.sortingOrder;
         {
             bool tryHudCanvasOrderResult = root.renderMode == RenderMode.ScreenSpaceOverlay;
-            if (RuleLog.IsOn() && ModLog.IsDue("HudProbe.TryHudCanvasOrder:61", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HudProbe.TryHudCanvasOrder:61", RuleLog.HotSeconds))
             {
-                ModLog.Every("HudProbe.TryHudCanvasOrder:61", 2d,
+                ModLog.Every("HudProbe.TryHudCanvasOrder:61", RuleLog.HotSeconds,
                     $"HudProbe.TryHudCanvasOrder: returns {tryHudCanvasOrderResult} (line 61)");
             }
 
@@ -132,9 +132,10 @@ internal sealed class HudProbe
         if (hud == _hud && (_hud == null || _iconRoot != null))
         {
             bool resolve = _iconRoot != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("HudProbe.Resolve:67", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HudProbe.Resolve:67", RuleLog.HotSeconds))
             {
-                ModLog.Every("HudProbe.Resolve:67", 2d, $"HudProbe.Resolve: returns {resolve} (line 67)");
+                ModLog.Every("HudProbe.Resolve:67", RuleLog.HotSeconds,
+                    $"HudProbe.Resolve: returns {resolve} (line 67)");
             }
 
             return resolve;
@@ -154,9 +155,10 @@ internal sealed class HudProbe
                                                           : "none"));
         {
             bool resolveResult = _iconRoot != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("HudProbe.Resolve:74", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HudProbe.Resolve:74", RuleLog.HotSeconds))
             {
-                ModLog.Every("HudProbe.Resolve:74", 2d, $"HudProbe.Resolve: returns {resolveResult} (line 74)");
+                ModLog.Every("HudProbe.Resolve:74", RuleLog.HotSeconds,
+                    $"HudProbe.Resolve: returns {resolveResult} (line 74)");
             }
 
             return resolveResult;
@@ -170,9 +172,9 @@ internal sealed class HudProbe
             Camera canvasCamera = root != null && root.renderMode != RenderMode.ScreenSpaceOverlay
                 ? root.worldCamera
                 : null;
-            if (RuleLog.IsOn() && ModLog.IsDue("HudProbe.CanvasCamera:81", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HudProbe.CanvasCamera:81", RuleLog.HotSeconds))
             {
-                ModLog.Every("HudProbe.CanvasCamera:81", 2d,
+                ModLog.Every("HudProbe.CanvasCamera:81", RuleLog.HotSeconds,
                     $"HudProbe.CanvasCamera: returns {canvasCamera} (line 81)");
             }
 

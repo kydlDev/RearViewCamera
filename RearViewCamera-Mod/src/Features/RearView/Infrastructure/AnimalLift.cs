@@ -63,9 +63,9 @@ internal sealed class AnimalLift
         Lift = OccluderLift.Toward(Lift, target, ModSettings.LiftSpeed.Value, dt);
         if (Lift <= 0f)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Apply:48", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Apply:48", RuleLog.HotSeconds))
             {
-                ModLog.Every("AnimalLift.Apply:48", 2d,
+                ModLog.Every("AnimalLift.Apply:48", RuleLog.HotSeconds,
                     $"AnimalLift.Apply: returns (line 48) - inputs (player={player}, eye={eye}, look={look}, " +
                     $"position={position}, rotation={rotation})");
             }
@@ -83,9 +83,9 @@ internal sealed class AnimalLift
     /// Resets the smoothing when the rearview is hidden.
     internal void Reset()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Reset", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Reset", RuleLog.HotSeconds))
         {
-            ModLog.Every("AnimalLift.Reset", 2d,
+            ModLog.Every("AnimalLift.Reset", RuleLog.HotSeconds,
                 $"AnimalLift.Reset() - lift was {Lift:0.00} m, last blocker {_lastBlocker}");
         }
 
@@ -96,9 +96,9 @@ internal sealed class AnimalLift
 
     private Character FindBlocker(Player player, Vector3 eye, Vector3 camera, out float top)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.FindBlocker", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.FindBlocker", RuleLog.HotSeconds))
         {
-            ModLog.Every("AnimalLift.FindBlocker", 2d,
+            ModLog.Every("AnimalLift.FindBlocker", RuleLog.HotSeconds,
                 $"AnimalLift.FindBlocker(player={player}, eye={eye}, camera={camera})");
         }
 
@@ -125,9 +125,9 @@ internal sealed class AnimalLift
 
         {
             Character findBlocker = best;
-            if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.FindBlocker:78", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.FindBlocker:78", RuleLog.HotSeconds))
             {
-                ModLog.Every("AnimalLift.FindBlocker:78", 2d,
+                ModLog.Every("AnimalLift.FindBlocker:78", RuleLog.HotSeconds,
                     $"AnimalLift.FindBlocker: returns {findBlocker} (line 78)");
             }
 
@@ -137,17 +137,19 @@ internal sealed class AnimalLift
 
     private static Character Higher(Collider c, Player player, Character best, ref float top)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher", RuleLog.HotSeconds))
         {
-            ModLog.Every("AnimalLift.Higher", 2d, $"AnimalLift.Higher(c={c}, player={player}, best={best}, top={top})");
+            ModLog.Every("AnimalLift.Higher", RuleLog.HotSeconds,
+                $"AnimalLift.Higher(c={c}, player={player}, best={best}, top={top})");
         }
 
         if (c == null)
         {
             Character higher = best;
-            if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher:84", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher:84", RuleLog.HotSeconds))
             {
-                ModLog.Every("AnimalLift.Higher:84", 2d, $"AnimalLift.Higher: returns {higher} (line 84)");
+                ModLog.Every("AnimalLift.Higher:84", RuleLog.HotSeconds,
+                    $"AnimalLift.Higher: returns {higher} (line 84)");
             }
 
             return higher;
@@ -157,9 +159,10 @@ internal sealed class AnimalLift
         if (ch == null || ch == player)
         {
             Character higherResult = best;
-            if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher:86", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher:86", RuleLog.HotSeconds))
             {
-                ModLog.Every("AnimalLift.Higher:86", 2d, $"AnimalLift.Higher: returns {higherResult} (line 86)");
+                ModLog.Every("AnimalLift.Higher:86", RuleLog.HotSeconds,
+                    $"AnimalLift.Higher: returns {higherResult} (line 86)");
             }
 
             return higherResult;
@@ -169,9 +172,10 @@ internal sealed class AnimalLift
         if (y <= top)
         {
             Character higherValue = best;
-            if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher:88", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher:88", RuleLog.HotSeconds))
             {
-                ModLog.Every("AnimalLift.Higher:88", 2d, $"AnimalLift.Higher: returns {higherValue} (line 88)");
+                ModLog.Every("AnimalLift.Higher:88", RuleLog.HotSeconds,
+                    $"AnimalLift.Higher: returns {higherValue} (line 88)");
             }
 
             return higherValue;
@@ -180,9 +184,10 @@ internal sealed class AnimalLift
         top = y;
         {
             Character higher2 = ch;
-            if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher:90", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher:90", RuleLog.HotSeconds))
             {
-                ModLog.Every("AnimalLift.Higher:90", 2d, $"AnimalLift.Higher: returns {higher2} (line 90)");
+                ModLog.Every("AnimalLift.Higher:90", RuleLog.HotSeconds,
+                    $"AnimalLift.Higher: returns {higher2} (line 90)");
             }
 
             return higher2;
