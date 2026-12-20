@@ -1,3 +1,5 @@
+// RearViewHudView.cs - WHAT the rear view looks like on screen (UI Toolkit, shared KydlCore.Ui panel and colours,
+
 using KydlCore.Ui;
 using UnityEngine;
 using UnityEngine.UIElements;

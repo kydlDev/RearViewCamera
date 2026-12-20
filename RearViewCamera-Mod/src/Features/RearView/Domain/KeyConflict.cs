@@ -1,3 +1,5 @@
+// KeyConflict.cs - Picks the key a rear-view action really uses this session
+
 using System;
 using RearViewCamera.Core;
 

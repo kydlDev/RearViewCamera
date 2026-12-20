@@ -1,3 +1,6 @@
+// HudRectTextAndAnchorTests.cs - Exact log text of a placed rectangle, the minimap anchor really sets the right edge,
+// and t
+
 using RearViewCamera.Logic;
 
 namespace RearViewCamera.Tests.Unit;

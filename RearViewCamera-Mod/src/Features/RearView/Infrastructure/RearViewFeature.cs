@@ -1,3 +1,5 @@
+// RearViewFeature.cs - The rear view (small window + full screen)
+
 using KydlCore.Common;
 using KydlCore.Core;
 using RearViewCamera.Core;

@@ -1,3 +1,5 @@
+// InGameTests.cs - In-game tests run by the user's Kydl.GameProbe (dev tool, never a dependency: it finds thi
+
 using System;
 using KydlCore.Common;
 using RearViewCamera.Game;

@@ -1,3 +1,5 @@
+// TestHooks.cs - DrakesTestLab hooks (tests/TestLab/suites/RearViewCamera); names "RearViewCamera.*"
+
 using KydlCore.Common;
 using RearViewCamera.Bootstrap;
 

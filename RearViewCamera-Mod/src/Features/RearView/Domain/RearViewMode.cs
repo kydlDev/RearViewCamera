@@ -1,3 +1,5 @@
+// RearViewMode.cs - RearViewMode of RearViewCamera
+
 namespace RearViewCamera.Logic;
 
 /// <summary>What the rear view shows in a frame. Pure type (no Unity / Valheim): unit-tested.</summary>

@@ -1,3 +1,5 @@
+// ScreenState.cs - Which game screen is open right now, for the rear view (D-026 large map, D-036 hide-and-re
+
 using KydlCore.Common;
 using RearViewCamera.Core;
 

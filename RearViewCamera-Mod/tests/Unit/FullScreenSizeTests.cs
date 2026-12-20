@@ -1,3 +1,5 @@
+// FullScreenSizeTests.cs - Full-screen render size (D-033): at most 1080 lines, never above the screen, screen aspect
+
 using RearViewCamera.Logic;
 
 namespace RearViewCamera.Tests.Unit;

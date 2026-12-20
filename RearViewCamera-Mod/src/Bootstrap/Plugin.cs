@@ -1,3 +1,5 @@
+// Plugin.cs - RearViewCamera: client-only rear view - a small camera window under the minimap (key N, to
+
 using System.IO;
 using System.Reflection;
 using BepInEx;
@@ -30,13 +32,13 @@ public class Plugin : BaseUnityPlugin
     public const string ModVersion = "2.0.3";
     public const string BundleName = "rearviewcamera";
 
-    internal static Plugin Instance;
-
-    /// This mod's AssetBundle (null while the mod has none yet: Unity has not built one).
-    internal static AssetBundle Bundle;
-
     private ConfigReloader _cfgWatcher;
     private ModInstaller _installer;
+
+    internal static Plugin Instance { get; private set; }
+
+    /// This mod's AssetBundle (null while the mod has none yet: Unity has not built one).
+    internal static AssetBundle Bundle { get; private set; }
 
     private void Awake()
     {

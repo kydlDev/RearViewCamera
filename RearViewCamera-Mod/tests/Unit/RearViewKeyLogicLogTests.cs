@@ -1,3 +1,6 @@
+// RearViewKeyLogicLogTests.cs - What the key logic writes to the log (the first thing a bug report shows): reasons,
+// transi
+
 using System.Collections.Generic;
 using System.Linq;
 using RearViewCamera.Logic;

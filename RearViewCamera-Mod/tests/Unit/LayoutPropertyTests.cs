@@ -1,3 +1,5 @@
+// LayoutPropertyTests.cs - Property tests (FsCheck): sizes stay in range and the picture keeps its 16:9 shape for any
+
 using System;
 using FsCheck;
 using RearViewCamera.Logic;

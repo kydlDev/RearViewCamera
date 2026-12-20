@@ -1,3 +1,5 @@
+// RearViewController.cs - The game side of the rear view: reads the keys (ZInput) and the text-entry block every fra
+
 using System;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;

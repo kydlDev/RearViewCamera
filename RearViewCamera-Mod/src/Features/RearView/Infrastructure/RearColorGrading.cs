@@ -1,3 +1,5 @@
+// RearColorGrading.cs - T-008 step 3 (user, 2026-10-25: "game's colour grading", D-022): gives the rear camera the
+
 using System.Text;
 using KydlCore.Common;
 using RearViewCamera.Core;

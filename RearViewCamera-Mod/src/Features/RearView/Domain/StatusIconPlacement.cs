@@ -1,3 +1,5 @@
+// StatusIconPlacement.cs - Where the small camera goes relative to the game's status-effect icons under the minimap (
+
 namespace RearViewCamera.Logic;
 
 /// <summary>

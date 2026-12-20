@@ -1,3 +1,5 @@
+// RearViewNoticeView.cs - A short note on the left side of the screen (user, 2026-10-26: "every time the key is pres
+
 using KydlCore.Ui;
 using UnityEngine.UIElements;
 

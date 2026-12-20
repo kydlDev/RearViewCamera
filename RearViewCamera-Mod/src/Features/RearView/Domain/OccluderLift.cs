@@ -1,3 +1,5 @@
+// OccluderLift.cs - R7 / D-031: when a creature (a lox you ride, a wolf following you) is between the player a
+
 using System;
 using RearViewCamera.Core;
 

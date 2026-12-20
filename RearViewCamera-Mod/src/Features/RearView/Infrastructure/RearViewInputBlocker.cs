@@ -1,3 +1,5 @@
+// RearViewInputBlocker.cs - Finds out whether the keyboard belongs to a text-entry window, so typing an N or J never s
+
 using System;
 using System.Reflection;
 using BepInEx;

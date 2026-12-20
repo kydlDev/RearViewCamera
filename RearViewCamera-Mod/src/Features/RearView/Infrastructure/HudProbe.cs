@@ -1,3 +1,5 @@
+// HudProbe.cs - Reads where the game (or another mod) has really put the status-effect icons, and the HUD
+
 using System.Collections.Generic;
 using KydlCore.Common;
 using RearViewCamera.Core;

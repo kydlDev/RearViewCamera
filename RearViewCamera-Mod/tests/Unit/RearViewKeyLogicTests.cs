@@ -1,3 +1,5 @@
+// RearViewKeyLogicTests.cs - The two-key rules (D-005, D-012, D-019): toggle / hold, full screen while held, blocking,
+
 using System.Collections.Generic;
 using RearViewCamera.Logic;
 

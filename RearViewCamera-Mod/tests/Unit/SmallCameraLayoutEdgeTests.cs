@@ -1,3 +1,6 @@
+// SmallCameraLayoutEdgeTests.cs - The rectangle helpers and the edges of the layout rules (icon columns, partial
+// minimap, th
+
 using RearViewCamera.Logic;
 
 namespace RearViewCamera.Tests.Unit;

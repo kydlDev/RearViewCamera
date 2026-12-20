@@ -1,3 +1,5 @@
+// Architecture.cs - Architecture of RearViewCamera
+
 namespace RearViewCamera.Core;
 
 /// <summary>Marker the lab wrapper checks (lab-guarded.ps1 -Marker RearViewCamera-KYDL-SPEC-V1).</summary>

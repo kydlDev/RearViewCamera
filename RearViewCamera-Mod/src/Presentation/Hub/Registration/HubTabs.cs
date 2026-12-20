@@ -1,3 +1,5 @@
+// HubTabs.cs - What RearViewCamera declares to the KY hub (F6, MIGRATION_PLAN B11): its title and its set
+
 using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;

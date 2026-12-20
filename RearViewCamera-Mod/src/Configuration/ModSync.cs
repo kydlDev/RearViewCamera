@@ -1,3 +1,5 @@
+// ModSync.cs - Network compatibility and the server's say over its settings, through KydlCore 1.2.0's KyN
+
 using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.ServerSync;

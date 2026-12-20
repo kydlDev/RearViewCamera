@@ -1,3 +1,5 @@
+// SmallCameraLayout.cs - Size and place of the small camera (D-006, D-010, D-017): 16:9, height 360..540 screen pix
+
 using System;
 using RearViewCamera.Core;
 

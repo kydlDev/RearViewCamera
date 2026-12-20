@@ -1,3 +1,5 @@
+// ModSettings.cs - All settings in one place (user rule, every mod): * PLAYER CONFIG (BepInEx entries below,
+
 using System.Collections;
 using System.Reflection;
 using BepInEx.Configuration;
@@ -19,36 +21,6 @@ namespace RearViewCamera;
 /// </summary>
 internal static class ModSettings
 {
-    // [General]
-    public static ConfigEntry<bool> EnableMod;
-
-    // [Controls]
-    public static ConfigEntry<KeyboardShortcut> SmallCameraKey;
-    public static KyKey SmallKeyBind, FullKeyBind;
-    public static ConfigEntry<SmallCameraMode> SmallCameraKeyMode;
-    public static ConfigEntry<KeyboardShortcut> FullScreenKey;
-
-    /// Gamepad combos (KydlCore D-177): hold LT + LB and press a face button. "None" = off.
-    public static KyPadCombo SmallCameraPad, FullScreenPad;
-
-    // [SmallCamera]
-    public static ConfigEntry<int> SmallHeight;
-    public static ConfigEntry<int> SmallOffsetX;
-    public static ConfigEntry<int> SmallOffsetY;
-
-    public static ConfigEntry<StatusIconPlacement> StatusEffects;
-
-    // [Camera]
-    public static ConfigEntry<float> CameraDistance;
-    public static ConfigEntry<float> CameraHeight;
-    public static ConfigEntry<float> FieldOfView;
-    public static ConfigEntry<int> UpdateFps;
-
-    public static ConfigEntry<bool> MirrorImage;
-
-    // [DebugLog]
-    public static ConfigEntry<bool> DebugLog;
-
     // --- dev-only fixed values (Tunables): not in the config file, KydlTools changes them for testing
     // ----------------------------------- Starting values picked by Claude-Agent-1 (render 1:1 for the small view); the
     // user settles them in game. Near / far clip, HDR, rendering path, depth textures, culling are copied from the game
@@ -97,6 +69,39 @@ internal static class ModSettings
 
     public static readonly Tunable<float> DiagnosticSeconds = new("Debug", "DiagnosticSeconds", 3f, 1f, 30f,
         "How often the per-frame diagnostic line is written while the rear view is shown (debug log on), seconds.");
+
+    // [General]
+    internal static ConfigEntry<bool> EnableMod { get; private set; }
+
+    // [Controls]
+    internal static ConfigEntry<KeyboardShortcut> SmallCameraKey { get; private set; }
+    internal static KyKey SmallKeyBind { get; private set; }
+    internal static KyKey FullKeyBind { get; private set; }
+    internal static ConfigEntry<SmallCameraMode> SmallCameraKeyMode { get; private set; }
+    internal static ConfigEntry<KeyboardShortcut> FullScreenKey { get; private set; }
+
+    /// Gamepad combos (KydlCore D-177): hold LT + LB and press a face button. "None" = off.
+    internal static KyPadCombo SmallCameraPad { get; private set; }
+
+    internal static KyPadCombo FullScreenPad { get; private set; }
+
+    // [SmallCamera]
+    internal static ConfigEntry<int> SmallHeight { get; private set; }
+    internal static ConfigEntry<int> SmallOffsetX { get; private set; }
+    internal static ConfigEntry<int> SmallOffsetY { get; private set; }
+
+    internal static ConfigEntry<StatusIconPlacement> StatusEffects { get; private set; }
+
+    // [Camera]
+    internal static ConfigEntry<float> CameraDistance { get; private set; }
+    internal static ConfigEntry<float> CameraHeight { get; private set; }
+    internal static ConfigEntry<float> FieldOfView { get; private set; }
+    internal static ConfigEntry<int> UpdateFps { get; private set; }
+
+    internal static ConfigEntry<bool> MirrorImage { get; private set; }
+
+    // [DebugLog]
+    internal static ConfigEntry<bool> DebugLog { get; private set; }
 
     /// Is the mod switched on ([General] Enable Mod)? Off = inert: nothing shown, camera released.
     public static bool On => EnableMod == null || EnableMod.Value;

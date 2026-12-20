@@ -1,3 +1,5 @@
+// RuleLog.cs - Debug logging for the pure code (Core and the features' Domain): PROJECT_RULES 8 "every me
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;

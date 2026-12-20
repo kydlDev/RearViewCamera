@@ -1,3 +1,5 @@
+// CameraDiagnostics.cs - T-008 investigation (user, 2026-10-25: "investigate first"): writes, once per session, eve
+
 using System;
 using System.Text;
 using KydlCore.Common;
