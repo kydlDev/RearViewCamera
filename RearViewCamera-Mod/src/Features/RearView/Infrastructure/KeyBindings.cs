@@ -213,8 +213,7 @@ internal sealed class KeyBindings
         return key;
     }
 
-    /// Adds the wanted keys one plugin's config uses to <paramref name="owners" />
-    /// . Returns how many key entries it has.
+    /// Adds the wanted keys of one plugin config to the owner list; returns how many key entries it has.
     private static int CollectPlugin(PluginInfo info, HashSet<KeyCode> wanted, Dictionary<KeyCode, string> owners)
     {
         ConfigFile cfg;
