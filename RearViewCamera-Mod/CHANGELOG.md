@@ -7,6 +7,12 @@
 - SmallCameraKey and FullScreenKey are read through KydlCore's key helper: they are only active while you play, a conflict with another mod's or the game's key is reported at startup, and they can carry a modifier (e.g. Shift+N). The existing `N` / `J` values keep working. The backup keys (Home / End) still take over when your key is taken.
 - The settings page (F6) shows every section name, setting name, description and the tab title in your language too.
 
+### Testing
+- Unit tests: 98 passed.
+- Integration tests: 53 passed.
+- TestLab tests (in game with DrakesTestLab): the full suite of 9 tests per run, run 3 times in a row on the release build, all green.
+- Visual tests: 1 (the pages of the F6 menu, looked at in the test run: texts and values are right and nothing is cut off).
+
 ## 2.0.2
 
 ### New
