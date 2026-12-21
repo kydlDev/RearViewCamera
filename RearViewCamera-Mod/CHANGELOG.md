@@ -8,7 +8,7 @@
 - The settings page (F6) shows every section name, setting name, description and the tab title in your language too.
 
 ### Testing
-- Unit tests: 98 passed.
+- Unit tests: 103 passed.
 - Integration tests: 53 passed.
 - TestLab tests (in game with DrakesTestLab): the full suite of 9 tests per run, run 3 times in a row on the release build, all green.
 - Visual tests: 1 (the pages of the F6 menu, looked at in the test run: texts and values are right and nothing is cut off).
@@ -43,7 +43,7 @@
 - Changed: `Enable Mod` is now the first setting of `[General]`, in the F1 menu and in the F6 hub (your value is taken over).
 
 ### Testing
-- Unit tests: 98 passed. Integration tests: 33 passed.
+- Unit tests: 103 passed. Integration tests: 33 passed.
 - Property-based tests (FsCheck, included in the unit tests above): 5 property checks with generated inputs.
 - Coverage of the testable code: 100%. Mutation testing (Stryker): 98.3% of the mutants are caught by the tests.
 - Performance benchmarks (BenchmarkDotNet): 5.
