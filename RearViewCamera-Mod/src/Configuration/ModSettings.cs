@@ -159,14 +159,14 @@ internal static class ModSettings
             ConfigOrder.First("Switches the whole mod on / off while playing. Off: no rear view is shown."));
 
         SmallKeyBind = KyKey.Bind(c, "Controls", "SmallCameraKey", new KeyboardShortcut(KeyCode.N),
-            "Key for the small rear-view camera under the minimap. None = no small camera.").Context("playing");
+            "Key for the small rear-view camera under the minimap. None = no small camera").Context("playing");
         SmallCameraKey = SmallKeyBind.Setting;
         SmallCameraKeyMode = c.Bind("Controls", "SmallCameraKeyMode", SmallCameraMode.Toggle,
             "Toggle: press the key to show the small camera, press again to hide it. Hold: the small camera shows " +
             "only while the key is held.");
         FullKeyBind = KyKey.Bind(c, "Controls", "FullScreenKey", new KeyboardShortcut(KeyCode.J),
                 "Hold this key to see behind you on the whole screen. Your character keeps facing forward. None = no " +
-                "full-screen view.")
+                "full-screen view")
             .Context("playing");
         FullScreenKey = FullKeyBind.Setting;
 
