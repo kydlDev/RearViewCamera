@@ -36,67 +36,34 @@ internal static class KeyConflict
     /// set accordingly.
     internal static KeyState Resolve(int configured, int backup, Func<int, bool> taken, out int used)
     {
-        if (RuleLog.IsOn())
-        {
-            RuleLog.Every("KeyConflict.Resolve", RuleLog.HotSeconds,
-                $"KeyConflict.Resolve(configured={configured}, backup={backup}, taken={taken})");
-        }
-
+        KeyState state;
         if (configured == 0)
         {
             used = 0;
-            {
-                KeyState resolve = KeyState.Unbound;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Every("KeyConflict.Resolve:33", RuleLog.HotSeconds,
-                        $"KeyConflict.Resolve: returns {resolve} (line 33)");
-                }
-
-                return resolve;
-            }
+            state = KeyState.Unbound;
         }
-
-        if (!taken(configured))
+        else if (!taken(configured))
         {
             used = configured;
-            {
-                KeyState resolveResult = KeyState.Free;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Every("KeyConflict.Resolve:34", RuleLog.HotSeconds,
-                        $"KeyConflict.Resolve: returns {resolveResult} (line 34)");
-                }
-
-                return resolveResult;
-            }
+            state = KeyState.Free;
         }
-
-        if (!taken(backup))
+        else if (!taken(backup))
         {
             used = backup;
-            {
-                KeyState resolveValue = KeyState.Backup;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Every("KeyConflict.Resolve:35", RuleLog.HotSeconds,
-                        $"KeyConflict.Resolve: returns {resolveValue} (line 35)");
-                }
-
-                return resolveValue;
-            }
+            state = KeyState.Backup;
         }
-
-        used = 0;
+        else
         {
-            KeyState resolve2 = KeyState.Off;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("KeyConflict.Resolve:37", RuleLog.HotSeconds,
-                    $"KeyConflict.Resolve: returns {resolve2} (line 37)");
-            }
-
-            return resolve2;
+            used = 0;
+            state = KeyState.Off;
         }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("KeyConflict.Resolve", RuleLog.HotSeconds,
+                $"KeyConflict.Resolve: returns {state}, used={used} (configured={configured}, backup={backup})");
+        }
+
+        return state;
     }
 }

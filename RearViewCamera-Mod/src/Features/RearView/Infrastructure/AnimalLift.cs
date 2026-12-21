@@ -16,16 +16,16 @@ namespace RearViewCamera.Rendering;
 /// </summary>
 internal sealed class AnimalLift
 {
-    private static readonly RaycastHit[] Hits = new RaycastHit[16];
-    private static readonly Collider[] Overlaps = new Collider[16];
-    private static int _mask = -1;
+    private const int BufferSize = 16;
+    private const float MinProbeDistance = 0.01f;
+    private static readonly RaycastHit[] Hits = new RaycastHit[BufferSize];
+    private static readonly Collider[] Overlaps = new Collider[BufferSize];
 
-    private int
-        // instance id, 0 = none: log only when the animal changes (T-G006: the old text with heights logged every
-        // render)
-        _lastBlocker;
+    // instance id, 0 = none: log only when the animal changes (T-G006: the old text with heights logged every render)
+    private int _lastBlocker;
 
     private float _lastTime = -1f;
+    private int _mask = -1;
 
     /// Metres the camera is lifted right now (diagnostics).
     internal float Lift { get; private set; }
@@ -40,6 +40,31 @@ internal sealed class AnimalLift
             ModLog.Verbose("AnimalLift: character layer mask 0x" + _mask.ToString("X8"));
         }
 
+        float target = UpdateTarget(player, eye, position);
+        float now = Time.unscaledTime;
+        float dt = _lastTime < 0f ? 1f : now - _lastTime;
+        _lastTime = now;
+        Lift = OccluderLift.Toward(Lift, target, ModSettings.LiftSpeed.Value, dt);
+        if (Lift > 0f)
+        {
+            OccluderLift.For(0f, Lift - ModSettings.LiftClearance.Value, ModSettings.LiftClearance.Value,
+                ModSettings.LiftMax.Value, ModSettings.LiftLookAhead.Value,
+                out _, out float pitch);
+            position += Vector3.up * Lift;
+            rotation *= Quaternion.Euler(pitch, 0f, 0f); // positive X = look down
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("AnimalLift.Apply", RuleLog.HotSeconds,
+                $"AnimalLift.Apply: lift {Lift:0.00} m, target {target:0.00} m (player={player}, eye={eye}, " +
+                $"look={look}, position={position}, rotation={rotation})");
+        }
+    }
+
+    /// The lift (metres) the camera should have; logs when the blocking animal changes.
+    private float UpdateTarget(Player player, Vector3 eye, Vector3 position)
+    {
         Character blocker = FindBlocker(player, eye, position, out float top);
         float target = 0f;
         if (blocker != null)
@@ -59,35 +84,21 @@ internal sealed class AnimalLift
             _lastBlocker = id;
         }
 
-        float now = Time.unscaledTime;
-        float dt = _lastTime < 0f ? 1f : now - _lastTime;
-        _lastTime = now;
-        Lift = OccluderLift.Toward(Lift, target, ModSettings.LiftSpeed.Value, dt);
-        if (Lift <= 0f)
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Apply:48", RuleLog.HotSeconds))
-            {
-                ModLog.Every("AnimalLift.Apply:48", RuleLog.HotSeconds,
-                    $"AnimalLift.Apply: returns (line 48) - inputs (player={player}, eye={eye}, look={look}, " +
-                    $"position={position}, rotation={rotation})");
-            }
-
-            return;
+            RuleLog.Every("AnimalLift.UpdateTarget", RuleLog.HotSeconds,
+                $"AnimalLift.UpdateTarget: returns {target:0.00} m (blocker id {id})");
         }
 
-        OccluderLift.For(0f, Lift - ModSettings.LiftClearance.Value, ModSettings.LiftClearance.Value,
-            ModSettings.LiftMax.Value, ModSettings.LiftLookAhead.Value,
-            out _, out float pitch);
-        position += Vector3.up * Lift;
-        rotation *= Quaternion.Euler(pitch, 0f, 0f); // positive X = look down
+        return target;
     }
 
     /// Resets the smoothing when the rearview is hidden.
     internal void Reset()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Reset", RuleLog.HotSeconds))
+        if (RuleLog.IsOn())
         {
-            ModLog.Every("AnimalLift.Reset", RuleLog.HotSeconds,
+            RuleLog.Every("AnimalLift.Reset", RuleLog.HotSeconds,
                 $"AnimalLift.Reset() - lift was {Lift:0.00} m, last blocker {_lastBlocker}");
         }
 
@@ -98,17 +109,11 @@ internal sealed class AnimalLift
 
     private Character FindBlocker(Player player, Vector3 eye, Vector3 camera, out float top)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.FindBlocker", RuleLog.HotSeconds))
-        {
-            ModLog.Every("AnimalLift.FindBlocker", RuleLog.HotSeconds,
-                $"AnimalLift.FindBlocker(player={player}, eye={eye}, camera={camera})");
-        }
-
         top = float.MinValue;
         Character best = null;
         Vector3 dir = camera - eye;
         float dist = dir.magnitude + ModSettings.LiftProbeRadius.Value;
-        if (dist > 0.01f)
+        if (dist > MinProbeDistance)
         {
             int n = Physics.SphereCastNonAlloc(eye, ModSettings.LiftProbeRadius.Value, dir.normalized, Hits, dist,
                 _mask, QueryTriggerInteraction.Ignore);
@@ -125,74 +130,31 @@ internal sealed class AnimalLift
             best = Higher(Overlaps[i], player, best, ref top);
         }
 
+        if (RuleLog.IsOn())
         {
-            Character findBlocker = best;
-            if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.FindBlocker:78", RuleLog.HotSeconds))
-            {
-                ModLog.Every("AnimalLift.FindBlocker:78", RuleLog.HotSeconds,
-                    $"AnimalLift.FindBlocker: returns {findBlocker} (line 78)");
-            }
-
-            return findBlocker;
+            RuleLog.Every("AnimalLift.FindBlocker", RuleLog.HotSeconds,
+                $"AnimalLift.FindBlocker: returns {best} (player={player}, eye={eye}, camera={camera}, top={top})");
         }
+
+        return best;
     }
 
     private static Character Higher(Collider c, Player player, Character best, ref float top)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher", RuleLog.HotSeconds))
+        Character result = best;
+        Character ch = c != null ? c.GetComponentInParent<Character>() : null;
+        if (ch != null && ch != player && c.bounds.max.y > top)
         {
-            ModLog.Every("AnimalLift.Higher", RuleLog.HotSeconds,
-                $"AnimalLift.Higher(c={c}, player={player}, best={best}, top={top})");
+            top = c.bounds.max.y;
+            result = ch;
         }
 
-        if (c == null)
+        if (RuleLog.IsOn())
         {
-            Character higher = best;
-            if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher:84", RuleLog.HotSeconds))
-            {
-                ModLog.Every("AnimalLift.Higher:84", RuleLog.HotSeconds,
-                    $"AnimalLift.Higher: returns {higher} (line 84)");
-            }
-
-            return higher;
+            RuleLog.Every("AnimalLift.Higher", RuleLog.HotSeconds,
+                $"AnimalLift.Higher: returns {result} (c={c}, player={player}, best={best}, top={top})");
         }
 
-        Character ch = c.GetComponentInParent<Character>();
-        if (ch == null || ch == player)
-        {
-            Character higherResult = best;
-            if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher:86", RuleLog.HotSeconds))
-            {
-                ModLog.Every("AnimalLift.Higher:86", RuleLog.HotSeconds,
-                    $"AnimalLift.Higher: returns {higherResult} (line 86)");
-            }
-
-            return higherResult;
-        }
-
-        float y = c.bounds.max.y;
-        if (y <= top)
-        {
-            Character higherValue = best;
-            if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher:88", RuleLog.HotSeconds))
-            {
-                ModLog.Every("AnimalLift.Higher:88", RuleLog.HotSeconds,
-                    $"AnimalLift.Higher: returns {higherValue} (line 88)");
-            }
-
-            return higherValue;
-        }
-
-        top = y;
-        {
-            Character higher2 = ch;
-            if (RuleLog.IsOn() && ModLog.IsDue("AnimalLift.Higher:90", RuleLog.HotSeconds))
-            {
-                ModLog.Every("AnimalLift.Higher:90", RuleLog.HotSeconds,
-                    $"AnimalLift.Higher: returns {higher2} (line 90)");
-            }
-
-            return higher2;
-        }
+        return result;
     }
 }

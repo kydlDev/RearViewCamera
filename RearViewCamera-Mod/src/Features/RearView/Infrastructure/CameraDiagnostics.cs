@@ -1,6 +1,7 @@
 // CameraDiagnostics.cs - T-008 investigation (user, 2026-10-25: "investigate first"): writes, once per session, eve
 
 using System;
+using System.Linq;
 using System.Text;
 using KydlCore.Common;
 using RearViewCamera.Core;
@@ -22,37 +23,40 @@ internal static class CameraDiagnostics
     /// Expected outcome: returns whether the report has been written (once per session).
     internal static bool WriteOnce(Camera rear)
     {
-        if (_written)
+        if (!_written)
         {
-            bool writeOnce = _written;
-            if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.WriteOnce:21", RuleLog.HotSeconds))
+            Camera main = GameCamera.instance != null ? GameCamera.instance.GetComponent<Camera>() : Camera.main;
+            if (main == null)
             {
-                ModLog.Every("CameraDiagnostics.WriteOnce:21", RuleLog.HotSeconds,
-                    $"CameraDiagnostics.WriteOnce: returns {writeOnce} (line 21)");
+                ModLog.Warn("CameraDiagnostics: no game camera found (GameCamera.instance " +
+                            (GameCamera.instance != null) + ", Camera.main null) - report not written");
             }
-
-            return writeOnce;
+            else
+            {
+                WriteCameras(main, rear);
+                WriteEnvironment();
+                _written = true;
+            }
         }
 
-        Camera main = GameCamera.instance != null ? GameCamera.instance.GetComponent<Camera>() : Camera.main;
-        if (main == null)
+        bool written = _written;
+        if (RuleLog.IsOn())
         {
-            ModLog.Warn("CameraDiagnostics: no game camera found (GameCamera.instance " +
-                        (GameCamera.instance != null) + ", Camera.main null) - report not written");
-            return _written;
+            RuleLog.Every("CameraDiagnostics.WriteOnce", RuleLog.HotSeconds,
+                $"CameraDiagnostics.WriteOnce: returns {written} (rear={rear})");
         }
 
+        return written;
+    }
+
+    private static void WriteCameras(Camera main, Camera rear)
+    {
         ModLog.Info("CameraDiagnostics: game camera '" + Path(main.transform) + "' " + Describe(main));
         ModLog.Info("CameraDiagnostics: game camera components: " + Components(main.gameObject));
         ModLog.Info("CameraDiagnostics: game camera layer cull distances (non-zero): " + LayerCull(main));
         ModLog.Info("CameraDiagnostics: rear camera " + (rear != null ? Describe(rear) : "not made"));
-        foreach (Camera c in Camera.allCameras)
+        foreach (Camera c in Camera.allCameras.Where(c => c != main && c != rear))
         {
-            if (c == main || c == rear)
-            {
-                continue;
-            }
-
             ModLog.Info("CameraDiagnostics: other active camera '" + Path(c.transform) + "' " + Describe(c) +
                         "; components: " + Components(c.gameObject));
         }
@@ -60,6 +64,10 @@ internal static class CameraDiagnostics
         Camera[] cams = Resources.FindObjectsOfTypeAll<Camera>();
         ModLog.Info("CameraDiagnostics: cameras loaded (incl. disabled): " + cams.Length + ", active: " +
                     Camera.allCamerasCount);
+    }
+
+    private static void WriteEnvironment()
+    {
         ModLog.Info("CameraDiagnostics: fog " + RenderSettings.fog + " " + RenderSettings.fogMode + ", density " +
                     RenderSettings.fogDensity.ToString("F5")
                     + ", start/end " + RenderSettings.fogStartDistance + "/" + RenderSettings.fogEndDistance +
@@ -78,17 +86,6 @@ internal static class CameraDiagnostics
         ModLog.Info("CameraDiagnostics: grass ClutterSystem " + (ClutterSystem.instance != null
             ? "present on '" + ClutterSystem.instance.name + "' (enabled " + ClutterSystem.instance.enabled + ")"
             : "not found"));
-        _written = true;
-        {
-            bool writeOnceResult = _written;
-            if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.WriteOnce:48", RuleLog.HotSeconds))
-            {
-                ModLog.Every("CameraDiagnostics.WriteOnce:48", RuleLog.HotSeconds,
-                    $"CameraDiagnostics.WriteOnce: returns {writeOnceResult} (line 48)");
-            }
-
-            return writeOnceResult;
-        }
     }
 
     private static string Describe(Camera c)

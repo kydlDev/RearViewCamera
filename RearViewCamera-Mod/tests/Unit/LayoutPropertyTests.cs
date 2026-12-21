@@ -48,7 +48,8 @@ public class LayoutPropertyTests
                 FullScreenSize.For(sw, sh, cap, out w, out h);
                 int swc = Math.Max(16, sw), shc = Math.Max(16, sh);
                 bool aspect = Math.Abs(w - swc * (double)h / shc) <= 0.5;
-                return h >= 16 && h <= shc && (h <= cap || h == 16) && w >= 0 && aspect;
+                bool heightOk = h >= 16 && h <= shc && (h <= cap || h == 16);
+                return heightOk && w >= 0 && aspect;
             }));
     }
 
@@ -65,9 +66,13 @@ public class LayoutPropertyTests
                     return s == KeyState.Unbound && used == 0;
                 }
 
-                return used == 0
-                    ? s == KeyState.Off
-                    : used != taken && (s == KeyState.Free ? used == cfg : used == bak);
+                if (used == 0)
+                {
+                    return s == KeyState.Off;
+                }
+
+                bool expectedKey = s == KeyState.Free ? used == cfg : used == bak;
+                return used != taken && expectedKey;
             }));
     }
 }

@@ -1,5 +1,6 @@
 // RearViewKeys.cs - The key state of one frame, read by the controller from the game and handed to
 
+using System;
 using RearViewCamera.Core;
 
 namespace RearViewCamera.Logic;
@@ -7,7 +8,7 @@ namespace RearViewCamera.Logic;
 /// <summary>
 ///     The key state of one frame, read by the controller from the game and handed to <see cref="RearViewKeyLogic" /> .
 /// </summary>
-internal struct RearViewKeys
+internal struct RearViewKeys : IEquatable<RearViewKeys>
 {
     /// Small-camera key is down this frame (held).
     internal bool SmallHeld;
@@ -33,25 +34,54 @@ internal struct RearViewKeys
     /// state is kept.
     internal bool ScreenHidden;
 
+    /// Exact equality of every flag.
+    public bool Equals(RearViewKeys other)
+    {
+        bool same = SmallHeld == other.SmallHeld && SmallPressed == other.SmallPressed && FullHeld == other.FullHeld &&
+                    Blocked == other.Blocked && UiOpeningKey == other.UiOpeningKey && MapOpen == other.MapOpen &&
+                    ScreenHidden == other.ScreenHidden;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("RearViewKeys.Equals", RuleLog.HotSeconds, $"RearViewKeys.Equals: returns {same}");
+        }
+
+        return same;
+    }
+
+    public override bool Equals(object obj)
+    {
+        bool same = obj is RearViewKeys other && Equals(other);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("RearViewKeys.Equals(object)", RuleLog.HotSeconds,
+                $"RearViewKeys.Equals(object): returns {same}");
+        }
+
+        return same;
+    }
+
+    public override int GetHashCode()
+    {
+        int hash = (SmallHeld, SmallPressed, FullHeld, Blocked, UiOpeningKey, MapOpen, ScreenHidden).GetHashCode();
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("RearViewKeys.GetHashCode", RuleLog.HotSeconds, $"RearViewKeys.GetHashCode: returns {hash}");
+        }
+
+        return hash;
+    }
+
     public override string ToString()
     {
+        string toString = "small held " + SmallHeld + ", small pressed " + SmallPressed + ", full held " + FullHeld +
+                          ", blocked " + Blocked + ", ui key " + UiOpeningKey + ", map " + MapOpen +
+                          ", screen hidden " + ScreenHidden;
         if (RuleLog.IsOn())
         {
             RuleLog.Every("RearViewKeys.ToString", RuleLog.HotSeconds,
-                $"RearViewKeys.ToString() - small held={SmallHeld}, full held={FullHeld}");
+                $"RearViewKeys.ToString: returns {toString}");
         }
 
-        {
-            string toString = "small held " + SmallHeld + ", small pressed " + SmallPressed + ", full held " +
-                              FullHeld + ", blocked " + Blocked + ", ui key " + UiOpeningKey + ", map " + MapOpen +
-                              ", screen hidden " + ScreenHidden;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("RearViewKeys.ToString:25", RuleLog.HotSeconds,
-                    $"RearViewKeys.ToString: returns {toString} (line 25)");
-            }
-
-            return toString;
-        }
+        return toString;
     }
 }

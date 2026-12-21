@@ -6,8 +6,10 @@ using RearViewCamera.Core;
 namespace RearViewCamera.Logic;
 
 /// <summary>A rectangle in screen pixels, origin top-left (like UI Toolkit), plus how it was found.</summary>
-internal struct HudRect
+internal struct HudRect : IEquatable<HudRect>
 {
+    private const float SameTolerance = 0.5f;
+
     internal float X, Y, Width, Height;
 
     /// The wanted place did not fit on the screen and was pushed inside.
@@ -30,8 +32,8 @@ internal struct HudRect
         }
 
         {
-            bool abs = Math.Abs(X - o.X) < 0.5f && Math.Abs(Y - o.Y) < 0.5f && Math.Abs(Width - o.Width) < 0.5f &&
-                       Math.Abs(Height - o.Height) < 0.5f;
+            bool abs = Math.Abs(X - o.X) < SameTolerance && Math.Abs(Y - o.Y) < SameTolerance &&
+                       Math.Abs(Width - o.Width) < SameTolerance && Math.Abs(Height - o.Height) < SameTolerance;
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("HudRect.SameAs:23", RuleLog.HotSeconds, $"HudRect.SameAs: returns {abs} (line 23)");
@@ -39,6 +41,41 @@ internal struct HudRect
 
             return abs;
         }
+    }
+
+    /// Exact equality of every field (SameAs is the tolerant one).
+    public bool Equals(HudRect other)
+    {
+        bool same = (X, Y, Width, Height, Clamped, UnderMinimap, UnderIcons).Equals(
+            (other.X, other.Y, other.Width, other.Height, other.Clamped, other.UnderMinimap, other.UnderIcons));
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("HudRect.Equals", RuleLog.HotSeconds, $"HudRect.Equals: returns {same} (other={other})");
+        }
+
+        return same;
+    }
+
+    public override bool Equals(object obj)
+    {
+        bool same = obj is HudRect other && Equals(other);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("HudRect.Equals(object)", RuleLog.HotSeconds, $"HudRect.Equals(object): returns {same}");
+        }
+
+        return same;
+    }
+
+    public override int GetHashCode()
+    {
+        int hash = (X, Y, Width, Height, Clamped, UnderMinimap, UnderIcons).GetHashCode();
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("HudRect.GetHashCode", RuleLog.HotSeconds, $"HudRect.GetHashCode: returns {hash}");
+        }
+
+        return hash;
     }
 
     public override string ToString()
@@ -57,7 +94,7 @@ internal struct HudRect
 }
 
 /// <summary>Screen size in pixels.</summary>
-internal readonly struct ScreenSize
+internal readonly struct ScreenSize : IEquatable<ScreenSize>
 {
     internal ScreenSize(int width, int height)
     {
@@ -71,10 +108,44 @@ internal readonly struct ScreenSize
 
     internal int Width { get; }
     internal int Height { get; }
+
+    public bool Equals(ScreenSize other)
+    {
+        bool same = Width == other.Width && Height == other.Height;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("ScreenSize.Equals", RuleLog.HotSeconds, $"ScreenSize.Equals: returns {same}");
+        }
+
+        return same;
+    }
+
+    public override bool Equals(object obj)
+    {
+        bool same = obj is ScreenSize other && Equals(other);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("ScreenSize.Equals(object)", RuleLog.HotSeconds,
+                $"ScreenSize.Equals(object): returns {same}");
+        }
+
+        return same;
+    }
+
+    public override int GetHashCode()
+    {
+        int hash = (Width, Height).GetHashCode();
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("ScreenSize.GetHashCode", RuleLog.HotSeconds, $"ScreenSize.GetHashCode: returns {hash}");
+        }
+
+        return hash;
+    }
 }
 
 /// <summary>Where the minimap is (or that there is none) and the spacing around the small camera.</summary>
-internal readonly struct MinimapAnchor
+internal readonly struct MinimapAnchor : IEquatable<MinimapAnchor>
 {
     /// <param name="right">Minimap right edge in px from the left, or null when there is no visible minimap.</param>
     /// <param name="bottom">Minimap bottom edge in px from the top, or null.</param>
@@ -98,6 +169,41 @@ internal readonly struct MinimapAnchor
     internal float? Bottom { get; }
     internal float Gap { get; }
     internal float Margin { get; }
+
+    public bool Equals(MinimapAnchor other)
+    {
+        bool same = (Right, Bottom, Gap, Margin).Equals((other.Right, other.Bottom, other.Gap, other.Margin));
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("MinimapAnchor.Equals", RuleLog.HotSeconds, $"MinimapAnchor.Equals: returns {same}");
+        }
+
+        return same;
+    }
+
+    public override bool Equals(object obj)
+    {
+        bool same = obj is MinimapAnchor other && Equals(other);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("MinimapAnchor.Equals(object)", RuleLog.HotSeconds,
+                $"MinimapAnchor.Equals(object): returns {same}");
+        }
+
+        return same;
+    }
+
+    public override int GetHashCode()
+    {
+        int hash = (Right, Bottom, Gap, Margin).GetHashCode();
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("MinimapAnchor.GetHashCode", RuleLog.HotSeconds,
+                $"MinimapAnchor.GetHashCode: returns {hash}");
+        }
+
+        return hash;
+    }
 }
 
 /// <summary>
@@ -111,44 +217,32 @@ internal static class SmallCameraLayout
     internal const int MaxHeight = 540;
     internal const int DefaultHeight = 450;
 
+    private const double WideRatio = 16.0 / 9.0;
+    private const float ClampTolerance = 0.01f;
+
     /// Expected outcome: the height inside 360..540.
     internal static int ClampHeight(int height)
     {
+        int clampHeight = Math.Max(MinHeight, Math.Min(MaxHeight, height));
         if (RuleLog.IsOn())
         {
             RuleLog.Every("SmallCameraLayout.ClampHeight", RuleLog.HotSeconds,
-                $"SmallCameraLayout.ClampHeight(height={height})");
+                $"SmallCameraLayout.ClampHeight: returns {clampHeight} (height={height})");
         }
 
-        {
-            int clampHeight = Math.Max(MinHeight, Math.Min(MaxHeight, height));
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("SmallCameraLayout.ClampHeight:74", RuleLog.HotSeconds,
-                    $"SmallCameraLayout.ClampHeight: returns {clampHeight} (line 74)");
-            }
-
-            return clampHeight;
-        }
+        return clampHeight;
     }
 
     /// 16:9 width for a (clamped) height, in whole pixels.
     internal static int WidthFor(int height)
     {
+        int widthFor = (int)Math.Round(ClampHeight(height) * WideRatio);
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"SmallCameraLayout.WidthFor(height={height})");
+            RuleLog.Verbose($"SmallCameraLayout.WidthFor: returns {widthFor} (height={height})");
         }
 
-        {
-            int widthFor = (int)Math.Round(ClampHeight(height) * 16.0 / 9.0);
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"SmallCameraLayout.WidthFor: returns {widthFor} (line 81)");
-            }
-
-            return widthFor;
-        }
+        return widthFor;
     }
 
     /// <param name="screen">Screen size in px.</param>
@@ -161,31 +255,22 @@ internal static class SmallCameraLayout
         HudRect? icons = null, StatusIconPlacement placement = StatusIconPlacement.OnTop)
     {
         int screenWidth = screen.Width, screenHeight = screen.Height;
-        float? mapRight = map.Right, mapBottom = map.Bottom;
-        float gap = map.Gap, margin = map.Margin;
         int h = ClampHeight(height);
         int w = WidthFor(h);
-        bool underMap = mapRight.HasValue && mapBottom.HasValue;
-        float right = underMap ? mapRight.Value : screenWidth - margin;
-        float top = underMap ? mapBottom.Value + gap : margin;
+        bool underMap = map.Right.HasValue && map.Bottom.HasValue;
+        float right = underMap ? map.Right.Value : screenWidth - map.Margin;
+        float top = underMap ? map.Bottom.Value + map.Gap : map.Margin;
         bool underIcons = false;
-        if (placement == StatusIconPlacement.Under && icons.HasValue && icons.Value.Width > 0f &&
-            icons.Value.Height > 0f)
+        if (placement == StatusIconPlacement.Under && icons.HasValue)
         {
-            HudRect i = icons.Value;
-            bool sameColumns = i.X < right + offsetX && i.Right > right - w + offsetX;
-            if (sameColumns && i.Bottom + gap > top)
-            {
-                top = i.Bottom + gap;
-                underIcons = true;
-            }
+            underIcons = PushBelowIcons(icons.Value, right - w + offsetX, right + offsetX, map.Gap, ref top);
         }
 
         float x = right - w + offsetX;
         float y = top + offsetY;
         float cx = Clamp(x, 0f, Math.Max(0f, screenWidth - w));
         float cy = Clamp(y, 0f, Math.Max(0f, screenHeight - h));
-        return new HudRect
+        var placed = new HudRect
         {
             X = cx,
             Y = cy,
@@ -193,26 +278,48 @@ internal static class SmallCameraLayout
             Height = h,
             UnderMinimap = underMap,
             UnderIcons = underIcons,
-            Clamped = Math.Abs(cx - x) > 0.01f || Math.Abs(cy - y) > 0.01f
+            Clamped = Math.Abs(cx - x) > ClampTolerance || Math.Abs(cy - y) > ClampTolerance
         };
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("SmallCameraLayout.Place", RuleLog.HotSeconds,
+                $"SmallCameraLayout.Place: returns {placed} (screen={screenWidth}x{screenHeight}, height={height})");
+        }
+
+        return placed;
+    }
+
+    /// Moves `top` below the status icons when they overlap the window's columns. Expected outcome: whether it moved.
+    private static bool PushBelowIcons(HudRect icons, float left, float right, float gap, ref float top)
+    {
+        bool moved = false;
+        if (icons.Width > 0f && icons.Height > 0f)
+        {
+            bool sameColumns = icons.X < right && icons.Right > left;
+            if (sameColumns && icons.Bottom + gap > top)
+            {
+                top = icons.Bottom + gap;
+                moved = true;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("SmallCameraLayout.PushBelowIcons", RuleLog.HotSeconds,
+                $"SmallCameraLayout.PushBelowIcons: returns {moved} (top {top})");
+        }
+
+        return moved;
     }
 
     private static float Clamp(float v, float min, float max)
     {
+        float clamp = Math.Min(max, Math.Max(min, v));
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"SmallCameraLayout.Clamp(v={v}, min={min}, max={max})");
+            RuleLog.Verbose($"SmallCameraLayout.Clamp: returns {clamp} (v={v}, min={min}, max={max})");
         }
 
-        // Stryker disable once Equality : a value exactly at the bound gives the same number from either branch
-        {
-            float clamp = v < min ? min : v > max ? max : v;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"SmallCameraLayout.Clamp: returns {clamp} (line 130)");
-            }
-
-            return clamp;
-        }
+        return clamp;
     }
 }

@@ -16,10 +16,11 @@ namespace RearViewCamera.Game;
 /// </summary>
 internal sealed class HudProbe
 {
-    private static readonly Vector3[] Corners = new Vector3[4];
+    private const int CornerCount = 4;
+    private const float MinAlpha = 0.01f;
+    private static readonly Vector3[] Corners = new Vector3[CornerCount];
     private static readonly List<Graphic> Graphics = new();
     private Canvas _canvas;
-
     private Hud _hud;
     private RectTransform _iconRoot;
 
@@ -29,72 +30,67 @@ internal sealed class HudProbe
     internal bool TryStatusIcons(out HudRect rect)
     {
         rect = default;
-        if (!Resolve() || !_iconRoot.gameObject.activeInHierarchy)
+        bool found = false;
+        if (Resolve() && _iconRoot.gameObject.activeInHierarchy)
         {
-            bool tryStatusIcons = rect.Width > 0f;
-            if (RuleLog.IsOn() && ModLog.IsDue("HudProbe.TryStatusIcons:27", RuleLog.HotSeconds))
+            Camera cam = CanvasCamera();
+            float minX = float.MaxValue, minY = float.MaxValue, maxX = float.MinValue, maxY = float.MinValue;
+            int count = 0;
+            for (int i = 0; i < _iconRoot.childCount; i++)
             {
-                ModLog.Every("HudProbe.TryStatusIcons:27", RuleLog.HotSeconds,
-                    $"HudProbe.TryStatusIcons: returns {tryStatusIcons} (line 27)");
+                if (_iconRoot.GetChild(i) is RectTransform child && child.gameObject.activeInHierarchy)
+                {
+                    count += Extend(child, cam, ref minX, ref minY, ref maxX, ref maxY);
+                }
             }
 
-            return tryStatusIcons;
+            if (count > 0)
+            {
+                rect = new HudRect { X = minX, Y = minY, Width = maxX - minX, Height = maxY - minY };
+                found = rect.Width > 0f && rect.Height > 0f;
+            }
         }
 
-        Camera cam = CanvasCamera();
-        float minX = float.MaxValue, minY = float.MaxValue, maxX = float.MinValue, maxY = float.MinValue;
-        int count = 0;
-        for (int i = 0; i < _iconRoot.childCount; i++)
+        if (RuleLog.IsOn())
         {
-            var child = _iconRoot.GetChild(i) as RectTransform;
-            if (child == null || !child.gameObject.activeInHierarchy)
+            RuleLog.Every("HudProbe.TryStatusIcons", RuleLog.HotSeconds,
+                $"HudProbe.TryStatusIcons: returns {found} (width {rect.Width}, height {rect.Height})");
+        }
+
+        return found;
+    }
+
+    /// Grows the bounds by every visible graphic under one status effect. Returns how many it counted.
+    private static int Extend(RectTransform child, Camera cam, ref float minX, ref float minY, ref float maxX,
+        ref float maxY)
+    {
+        int count = 0;
+        // icon image, name text, timer text (reused list: no allocation)
+        child.GetComponentsInChildren(false, Graphics);
+        foreach (Graphic g in Graphics)
+        {
+            if (!g.enabled || g.color.a <= MinAlpha)
             {
                 continue;
             }
 
-            child.GetComponentsInChildren(false,
-                Graphics); // icon image, name text, timer text (reused list: no allocation)
-            foreach (Graphic g in Graphics)
-            {
-                if (!g.enabled || g.color.a <= 0.01f)
-                {
-                    continue;
-                }
-
-                g.rectTransform.GetWorldCorners(Corners); // 0 bottom-left, 1 top-left, 2 top-right, 3 bottom-right
-                Vector2 tl = RectTransformUtility.WorldToScreenPoint(cam, Corners[1]);
-                Vector2 br = RectTransformUtility.WorldToScreenPoint(cam, Corners[3]);
-                minX = Mathf.Min(minX, tl.x);
-                maxX = Mathf.Max(maxX, br.x);
-                minY = Mathf.Min(minY, Screen.height - tl.y);
-                maxY = Mathf.Max(maxY, Screen.height - br.y);
-                count++;
-            }
+            g.rectTransform.GetWorldCorners(Corners); // 0 bottom-left, 1 top-left, 2 top-right, 3 bottom-right
+            Vector2 tl = RectTransformUtility.WorldToScreenPoint(cam, Corners[1]);
+            Vector2 br = RectTransformUtility.WorldToScreenPoint(cam, Corners[3]);
+            minX = Mathf.Min(minX, tl.x);
+            maxX = Mathf.Max(maxX, br.x);
+            minY = Mathf.Min(minY, Screen.height - tl.y);
+            maxY = Mathf.Max(maxY, Screen.height - br.y);
+            count++;
         }
 
-        if (count == 0)
+        if (RuleLog.IsOn())
         {
-            bool tryStatusIconsResult = count > 0;
-            if (RuleLog.IsOn() && ModLog.IsDue("HudProbe.TryStatusIcons:47", RuleLog.HotSeconds))
-            {
-                ModLog.Every("HudProbe.TryStatusIcons:47", RuleLog.HotSeconds,
-                    $"HudProbe.TryStatusIcons: returns {tryStatusIconsResult} (line 47)");
-            }
-
-            return tryStatusIconsResult;
+            RuleLog.Every("HudProbe.Extend", RuleLog.HotSeconds,
+                $"HudProbe.Extend: returns {count} for {child.name} (bounds {minX},{minY} - {maxX},{maxY})");
         }
 
-        rect = new HudRect { X = minX, Y = minY, Width = maxX - minX, Height = maxY - minY };
-        {
-            bool tryStatusIconsValue = rect.Width > 0f && rect.Height > 0f;
-            if (RuleLog.IsOn() && ModLog.IsDue("HudProbe.TryStatusIcons:49", RuleLog.HotSeconds))
-            {
-                ModLog.Every("HudProbe.TryStatusIcons:49", RuleLog.HotSeconds,
-                    $"HudProbe.TryStatusIcons: returns {tryStatusIconsValue} (line 49)");
-            }
-
-            return tryStatusIconsValue;
-        }
+        return count;
     }
 
     /// The sorting order of the canvas the icons are on. Expected outcome: whether it is a Screen Space - Overlay
@@ -102,85 +98,64 @@ internal sealed class HudProbe
     internal bool TryHudCanvasOrder(out int order)
     {
         order = 0;
-        if (!Resolve() || _canvas == null)
+        bool overlay = false;
+        if (Resolve() && _canvas != null)
         {
-            bool tryHudCanvasOrder = _canvas != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("HudProbe.TryHudCanvasOrder:58", RuleLog.HotSeconds))
-            {
-                ModLog.Every("HudProbe.TryHudCanvasOrder:58", RuleLog.HotSeconds,
-                    $"HudProbe.TryHudCanvasOrder: returns {tryHudCanvasOrder} (line 58)");
-            }
-
-            return tryHudCanvasOrder;
+            Canvas root = _canvas.rootCanvas;
+            order = root.sortingOrder;
+            overlay = root.renderMode == RenderMode.ScreenSpaceOverlay;
         }
 
-        Canvas root = _canvas.rootCanvas;
-        order = root.sortingOrder;
+        if (RuleLog.IsOn())
         {
-            bool tryHudCanvasOrderResult = root.renderMode == RenderMode.ScreenSpaceOverlay;
-            if (RuleLog.IsOn() && ModLog.IsDue("HudProbe.TryHudCanvasOrder:61", RuleLog.HotSeconds))
-            {
-                ModLog.Every("HudProbe.TryHudCanvasOrder:61", RuleLog.HotSeconds,
-                    $"HudProbe.TryHudCanvasOrder: returns {tryHudCanvasOrderResult} (line 61)");
-            }
-
-            return tryHudCanvasOrderResult;
+            RuleLog.Every("HudProbe.TryHudCanvasOrder", RuleLog.HotSeconds,
+                $"HudProbe.TryHudCanvasOrder: returns {overlay} (order {order})");
         }
+
+        return overlay;
     }
 
     private bool Resolve()
     {
         Hud hud = Hud.instance;
-        if (hud == _hud && (_hud == null || _iconRoot != null))
+        if (hud != _hud || (_hud != null && _iconRoot == null))
         {
-            bool resolve = _iconRoot != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("HudProbe.Resolve:67", RuleLog.HotSeconds))
-            {
-                ModLog.Every("HudProbe.Resolve:67", RuleLog.HotSeconds,
-                    $"HudProbe.Resolve: returns {resolve} (line 67)");
-            }
-
-            return resolve;
+            _hud = hud;
+            _iconRoot = hud != null ? hud.m_statusEffectListRoot : null;
+            _canvas = _iconRoot != null ? _iconRoot.GetComponentInParent<Canvas>() : null;
+            Canvas root = _canvas != null ? _canvas.rootCanvas : null;
+            ModLog.Verbose("HudProbe: status icons root " + (_iconRoot != null
+                                                              ? _iconRoot.name + " (" + _iconRoot.childCount +
+                                                                " children)"
+                                                              : "not found")
+                                                          + ", canvas " +
+                                                          (root != null
+                                                              ? root.name + " " + root.renderMode + " order " +
+                                                                root.sortingOrder
+                                                              : "none"));
         }
 
-        _hud = hud;
-        _iconRoot = hud != null ? hud.m_statusEffectListRoot : null;
-        _canvas = _iconRoot != null ? _iconRoot.GetComponentInParent<Canvas>() : null;
-        Canvas root = _canvas != null ? _canvas.rootCanvas : null;
-        ModLog.Verbose("HudProbe: status icons root " + (_iconRoot != null
-                                                          ? _iconRoot.name + " (" + _iconRoot.childCount + " children)"
-                                                          : "not found")
-                                                      + ", canvas " +
-                                                      (root != null
-                                                          ? root.name + " " + root.renderMode + " order " +
-                                                            root.sortingOrder
-                                                          : "none"));
+        bool resolved = _iconRoot != null;
+        if (RuleLog.IsOn())
         {
-            bool resolveResult = _iconRoot != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("HudProbe.Resolve:74", RuleLog.HotSeconds))
-            {
-                ModLog.Every("HudProbe.Resolve:74", RuleLog.HotSeconds,
-                    $"HudProbe.Resolve: returns {resolveResult} (line 74)");
-            }
-
-            return resolveResult;
+            RuleLog.Every("HudProbe.Resolve", RuleLog.HotSeconds, $"HudProbe.Resolve: returns {resolved}");
         }
+
+        return resolved;
     }
 
     private Camera CanvasCamera()
     {
         Canvas root = _canvas != null ? _canvas.rootCanvas : null;
+        Camera canvasCamera = root != null && root.renderMode != RenderMode.ScreenSpaceOverlay
+            ? root.worldCamera
+            : null;
+        if (RuleLog.IsOn())
         {
-            Camera canvasCamera = root != null && root.renderMode != RenderMode.ScreenSpaceOverlay
-                ? root.worldCamera
-                : null;
-            if (RuleLog.IsOn() && ModLog.IsDue("HudProbe.CanvasCamera:81", RuleLog.HotSeconds))
-            {
-                ModLog.Every("HudProbe.CanvasCamera:81", RuleLog.HotSeconds,
-                    $"HudProbe.CanvasCamera: returns {canvasCamera} (line 81)");
-            }
-
-            return canvasCamera;
+            RuleLog.Every("HudProbe.CanvasCamera", RuleLog.HotSeconds,
+                $"HudProbe.CanvasCamera: returns {canvasCamera}");
         }
+
+        return canvasCamera;
     }
 }

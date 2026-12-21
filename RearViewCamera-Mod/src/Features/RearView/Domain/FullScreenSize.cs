@@ -13,6 +13,7 @@ namespace RearViewCamera.Logic;
 internal static class FullScreenSize
 {
     internal const int DefaultMaxHeight = 1080;
+    private const int MinSize = 16;
 
     /// Expected outcome: (width, height) in pixels, height = min(screenHeight, maxHeight), width at the screen's
     /// aspect.
@@ -24,9 +25,9 @@ internal static class FullScreenSize
                 $"FullScreenSize.For(screenWidth={screenWidth}, screenHeight={screenHeight}, maxHeight={maxHeight})");
         }
 
-        screenWidth = Math.Max(16, screenWidth);
-        screenHeight = Math.Max(16, screenHeight);
-        height = Math.Max(16, Math.Min(screenHeight, maxHeight));
+        screenWidth = Math.Max(MinSize, screenWidth);
+        screenHeight = Math.Max(MinSize, screenHeight);
+        height = Math.Max(MinSize, Math.Min(screenHeight, maxHeight));
         width = (int)Math.Round(screenWidth * (double)height / screenHeight);
     }
 }

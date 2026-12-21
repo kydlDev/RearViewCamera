@@ -1,8 +1,10 @@
 // ModSettings.cs - All settings in one place (user rule, every mod): * PLAYER CONFIG (BepInEx entries below,
 
 using System.Collections;
+using System.Linq;
 using System.Reflection;
 using BepInEx.Configuration;
+using HarmonyLib;
 using KydlCore.Common;
 using RearViewCamera.Core;
 using RearViewCamera.Logic;
@@ -21,53 +23,66 @@ namespace RearViewCamera;
 /// </summary>
 internal static class ModSettings
 {
+    private const int PairLength = 2;
+    private const int MaxOffsetX = 1500;
+    private const int MaxOffsetY = 1000;
+    private const float MaxDistance = 3f;
+    private const float MinDistance = 0.05f;
+    private const float DefaultDistance = 0.65f;
+    private const float DefaultFov = 75f;
+    private const float MinFov = 40f;
+    private const float MaxFov = 110f;
+    private const int DefaultFps = 15;
+    private const int MinFps = 5;
+    private const int MaxFps = 60;
+
     // --- dev-only fixed values (Tunables): not in the config file, KydlTools changes them for testing
     // ----------------------------------- Starting values picked by Claude-Agent-1 (render 1:1 for the small view); the
     // user settles them in game. Near / far clip, HDR, rendering path, depth textures, culling are copied from the game
     // camera (T-008, user: "settings only"), so they are no Tunables.
-    public static readonly Tunable<float> SmallRenderScale = new("Rendering", "SmallRenderScale", 1f, 0.25f, 1f,
+    internal static readonly Tunable<float> SmallRenderScale = new("Rendering", "SmallRenderScale", 1f, 0.25f, 1f,
         "Render-texture size of the small camera as a fraction of its on-screen size (1 = one rendered pixel per " +
         "screen pixel).");
 
-    public static readonly Tunable<int> FullScreenMaxHeight = new("Rendering", "FullScreenMaxHeight",
+    internal static readonly Tunable<int> FullScreenMaxHeight = new("Rendering", "FullScreenMaxHeight",
         FullScreenSize.DefaultMaxHeight, 360, 2160,
         "Highest render height of the full-screen view, pixels (user: 1080p, upscaled to the display); never above " +
         "the screen height.");
 
-    public static readonly Tunable<float> LiftClearance = new("Camera", "LiftClearance", 0.5f, 0f, 2f,
+    internal static readonly Tunable<float> LiftClearance = new("Camera", "LiftClearance", 0.5f, 0f, 2f,
         "R7: how far above an animal's back the rear camera goes when the animal is between player and camera, " +
         "metres.");
 
-    public static readonly Tunable<float> LiftMax = new("Camera", "LiftMax", 3f, 0.5f, 6f,
+    internal static readonly Tunable<float> LiftMax = new("Camera", "LiftMax", 3f, 0.5f, 6f,
         "R7: highest the rear camera is lifted over an animal, metres.");
 
-    public static readonly Tunable<float> LiftLookAhead = new("Camera", "LiftLookAhead", 8f, 2f, 30f,
+    internal static readonly Tunable<float> LiftLookAhead = new("Camera", "LiftLookAhead", 8f, 2f, 30f,
         "R7: the lifted camera tilts down to aim at eye height this far behind the player, metres.");
 
-    public static readonly Tunable<float> LiftSpeed = new("Camera", "LiftSpeed", 4f, 0.5f, 20f,
+    internal static readonly Tunable<float> LiftSpeed = new("Camera", "LiftSpeed", 4f, 0.5f, 20f,
         "R7: how fast the camera moves up / down when an animal comes or goes, metres per second.");
 
-    public static readonly Tunable<float> LiftProbeRadius = new("Camera", "LiftProbeRadius", 0.3f, 0.05f, 1f,
+    internal static readonly Tunable<float> LiftProbeRadius = new("Camera", "LiftProbeRadius", 0.3f, 0.05f, 1f,
         "R7: radius of the check for animals between the eyes and the camera, metres.");
 
-    public static readonly Tunable<float> MinimapGap = new("Layout", "MinimapGap", 10f, 0f, 60f,
+    internal static readonly Tunable<float> MinimapGap = new("Layout", "MinimapGap", 10f, 0f, 60f,
         "Space between the bottom of the minimap and the small camera, screen pixels.");
 
-    public static readonly Tunable<float> ScreenMargin = new("Layout", "ScreenMargin", 20f, 0f, 100f,
+    internal static readonly Tunable<float> ScreenMargin = new("Layout", "ScreenMargin", 20f, 0f, 100f,
         "Distance of the small camera to the top / right screen edge when the minimap is hidden or not found, screen " +
         "pixels.");
 
-    public static readonly Tunable<float> BorderWidth = new("Layout", "BorderWidth", 2f, 0f, 8f,
+    internal static readonly Tunable<float> BorderWidth = new("Layout", "BorderWidth", 2f, 0f, 8f,
         "Gold-brown frame around the small camera, screen pixels (0 = no frame).");
 
-    public static readonly Tunable<float> NoticeSeconds = new("Layout", "NoticeSeconds", 5f, 1f, 15f,
+    internal static readonly Tunable<float> NoticeSeconds = new("Layout", "NoticeSeconds", 5f, 1f, 15f,
         "How long the note on the left stays when a rear-view key does nothing (user: 5 s), seconds.");
 
-    public static readonly Tunable<int> FakeError = new("Debug", "FakeError", 0, 0, 1,
+    internal static readonly Tunable<int> FakeError = new("Debug", "FakeError", 0, 0, 1,
         "Test of the error safety net (R4): 1 = while the rear view is shown, throw a fake error every 2 s (each one " +
         "steps down: no colour grading, plain camera, off for the session). Set back to 0 afterwards.");
 
-    public static readonly Tunable<float> DiagnosticSeconds = new("Debug", "DiagnosticSeconds", 3f, 1f, 30f,
+    internal static readonly Tunable<float> DiagnosticSeconds = new("Debug", "DiagnosticSeconds", 3f, 1f, 30f,
         "How often the per-frame diagnostic line is written while the rear view is shown (debug log on), seconds.");
 
     // [General]
@@ -104,52 +119,37 @@ internal static class ModSettings
     internal static ConfigEntry<bool> DebugLog { get; private set; }
 
     /// Is the mod switched on ([General] Enable Mod)? Off = inert: nothing shown, camera released.
-    public static bool On => EnableMod == null || EnableMod.Value;
+    internal static bool On => EnableMod == null || EnableMod.Value;
 
     /// The value the player had in an entry that moved (still in the file as an orphan before DropRemoved deletes it):
     /// the first of the given (section, key, section, key, ...) pairs that holds a bool; true when there is none.
     private static bool Old(ConfigFile c, params string[] sectionAndKey)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModSettings.Old(c={c})");
-        }
-
         // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same
         // way)
-        PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries",
-            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        PropertyInfo orphans = AccessTools.Property(typeof(ConfigFile), "OrphanedEntries");
         IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
-        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += 2)
+        bool old = true;
+        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += PairLength)
         {
             var def = new ConfigDefinition(sectionAndKey[i], sectionAndKey[i + 1]);
-            bool b;
-            if (dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out b))
+            if (dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out bool b))
             {
-                {
-                    bool oldResult = b;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose($"ModSettings.Old: returns {oldResult} (line 86)");
-                    }
-
-                    return oldResult;
-                }
+                old = b;
+                break;
             }
         }
 
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ModSettings.Old: returns true (line 90) - inputs (c={c})");
-            }
-
-            return true;
+            ModLog.Verbose($"ModSettings.Old: returns {old} (pairs={sectionAndKey.Length / PairLength})");
         }
+
+        return old;
     }
 
     /// Expected outcome: every player entry is bound (returns that check).
-    public static bool Bind(ConfigFile c)
+    internal static bool Bind(ConfigFile c)
     {
         string[]
             savedLines =
@@ -181,27 +181,28 @@ internal static class ModSettings
         SmallOffsetX = c.Bind("SmallCamera", "OffsetX", 0, new ConfigDescription(
             "Moves the small camera sideways from its place under the minimap, screen pixels (negative = left, " +
             "positive = right). It always stays on screen.",
-            new AcceptableValueRange<int>(-1500, 1500)));
+            new AcceptableValueRange<int>(-MaxOffsetX, MaxOffsetX)));
         SmallOffsetY = c.Bind("SmallCamera", "OffsetY", 0, new ConfigDescription(
             "Moves the small camera up or down from its place under the minimap, screen pixels (negative = up, " +
             "positive = down). It always stays on screen.",
-            new AcceptableValueRange<int>(-1000, 1000)));
+            new AcceptableValueRange<int>(-MaxOffsetY, MaxOffsetY)));
 
         StatusEffects = c.Bind("SmallCamera", "StatusEffects", StatusIconPlacement.Under,
             "How the small camera treats the status-effect icons under the minimap. Under: it moves down below the " +
             "icons that are showing. "
             + "Behind: it stays in place and the icons are drawn over the camera picture. OnTop: it stays in place " +
             "and covers the icons.");
-        CameraDistance = c.Bind("Camera", "DistanceBehind", 0.65f, new ConfigDescription(
-            "How far behind your eyes the rear camera sits, metres.", new AcceptableValueRange<float>(0.05f, 3f)));
+        CameraDistance = c.Bind("Camera", "DistanceBehind", DefaultDistance, new ConfigDescription(
+            "How far behind your eyes the rear camera sits, metres.",
+            new AcceptableValueRange<float>(MinDistance, MaxDistance)));
         CameraHeight = c.Bind("Camera", "HeightOffset", 0f, new ConfigDescription(
             "Raises (positive) or lowers (negative) the rear camera from eye height, metres.",
             new AcceptableValueRange<float>(-1f, 1f)));
-        FieldOfView = c.Bind("Camera", "FieldOfView", 75f, new ConfigDescription(
-            "Vertical field of view of the rear camera, degrees.", new AcceptableValueRange<float>(40f, 110f)));
-        UpdateFps = c.Bind("Camera", "UpdateFPS", 15, new ConfigDescription(
+        FieldOfView = c.Bind("Camera", "FieldOfView", DefaultFov, new ConfigDescription(
+            "Vertical field of view of the rear camera, degrees.", new AcceptableValueRange<float>(MinFov, MaxFov)));
+        UpdateFps = c.Bind("Camera", "UpdateFPS", DefaultFps, new ConfigDescription(
             "How many times per second the rear view is redrawn. Higher = smoother, costs more performance.",
-            new AcceptableValueRange<int>(5, 60)));
+            new AcceptableValueRange<int>(MinFps, MaxFps)));
         MirrorImage = c.Bind("Camera", "MirrorImage", false,
             "Flips the rear view left-right, like a car mirror.");
 
@@ -223,10 +224,11 @@ internal static class ModSettings
                        + " px, distance " + CameraDistance.Value + " m, height offset " + CameraHeight.Value +
                        " m, FOV " + FieldOfView.Value + " deg, "
                        + UpdateFps.Value + " fps, mirror " + MirrorImage.Value + ", debug log " + DebugLog.Value + ")");
-        return EnableMod != null && SmallCameraKey != null && SmallCameraKeyMode != null && FullScreenKey != null &&
-               SmallHeight != null
-               && SmallOffsetX != null && SmallOffsetY != null && StatusEffects != null && CameraDistance != null &&
-               CameraHeight != null && FieldOfView != null
-               && UpdateFps != null && MirrorImage != null && DebugLog != null;
+        object[] entries =
+        {
+            EnableMod, SmallCameraKey, SmallCameraKeyMode, FullScreenKey, SmallHeight, SmallOffsetX, SmallOffsetY,
+            StatusEffects, CameraDistance, CameraHeight, FieldOfView, UpdateFps, MirrorImage, DebugLog
+        };
+        return entries.All(e => e != null);
     }
 }

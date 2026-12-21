@@ -1,6 +1,6 @@
 // RearColorGrading.cs - T-008 step 3 (user, 2026-10-25: "game's colour grading", D-022): gives the rear camera the
 
-using System.Text;
+using System.Linq;
 using KydlCore.Common;
 using RearViewCamera.Core;
 using UnityEngine;
@@ -34,51 +34,30 @@ internal sealed class RearColorGrading
     /// afterwards.
     internal bool Attach(Camera rear, Camera game)
     {
-        if (rear == null)
+        if (rear != null && !(Active && _behaviour.gameObject == rear.gameObject))
         {
-            bool attach = Active;
-            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Attach:30", RuleLog.HotSeconds))
+            PostProcessingBehaviour source = game != null ? game.GetComponent<PostProcessingBehaviour>() : null;
+            if (source == null || source.profile == null)
             {
-                ModLog.Every("RearColorGrading.Attach:30", RuleLog.HotSeconds,
-                    $"RearColorGrading.Attach: returns {attach} (line 30)");
+                ModLog.Warn("ColorGrading: the game camera has no post-processing profile (" +
+                            (game != null ? game.name : "no game camera") + ") - rear view stays ungraded");
             }
-
-            return attach;
-        }
-
-        if (Active && _behaviour.gameObject == rear.gameObject)
-        {
-            bool attachResult = Active;
-            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Attach:31", RuleLog.HotSeconds))
+            else
             {
-                ModLog.Every("RearColorGrading.Attach:31", RuleLog.HotSeconds,
-                    $"RearColorGrading.Attach: returns {attachResult} (line 31)");
+                CopyProfile(source.profile);
+                _behaviour = rear.gameObject.AddComponent<PostProcessingBehaviour>();
+                _behaviour.profile = _copy;
             }
-
-            return attachResult;
         }
 
-        PostProcessingBehaviour source = game != null ? game.GetComponent<PostProcessingBehaviour>() : null;
-        if (source == null || source.profile == null)
+        bool attached = Active;
+        if (RuleLog.IsOn())
         {
-            ModLog.Warn("ColorGrading: the game camera has no post-processing profile (" +
-                        (game != null ? game.name : "no game camera") + ") - rear view stays ungraded");
-            return Active;
+            RuleLog.Every("RearColorGrading.Attach", RuleLog.HotSeconds,
+                $"RearColorGrading.Attach: returns {attached} (rear={rear}, game={game})");
         }
 
-        CopyProfile(source.profile);
-        _behaviour = rear.gameObject.AddComponent<PostProcessingBehaviour>();
-        _behaviour.profile = _copy;
-        {
-            bool attachValue = Active;
-            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Attach:41", RuleLog.HotSeconds))
-            {
-                ModLog.Every("RearColorGrading.Attach:41", RuleLog.HotSeconds,
-                    $"RearColorGrading.Attach: returns {attachValue} (line 41)");
-            }
-
-            return attachValue;
-        }
+        return attached;
     }
 
     /// PROJECT_RULES 17 (D-030): a graphics-option change in the game (another profile, colour grading on / off, new
@@ -86,61 +65,34 @@ internal sealed class RearColorGrading
     /// whether the copy matches the game now.
     internal bool Refresh(Camera game)
     {
-        if (!Active || Time.unscaledTime < _nextRefresh)
+        bool matches = Active;
+        if (Active && Time.unscaledTime >= _nextRefresh)
         {
-            bool refresh = Active;
-            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Refresh:48", RuleLog.HotSeconds))
+            _nextRefresh = Time.unscaledTime + RefreshSeconds;
+            PostProcessingBehaviour source = game != null ? game.GetComponent<PostProcessingBehaviour>() : null;
+            PostProcessingProfile profile = source != null ? source.profile : null;
+            if (profile != null)
             {
-                ModLog.Every("RearColorGrading.Refresh:48", RuleLog.HotSeconds,
-                    $"RearColorGrading.Refresh: returns {refresh} (line 48)");
+                string sig = Signature(profile);
+                if (profile != _source || sig != _signature)
+                {
+                    ModLog.Verbose("ColorGrading: game profile changed ('" + _sourceName + "' -> '" + profile.name +
+                                   "', " + _signature + " -> " + sig + "), copying again");
+                    Object.Destroy(_copy);
+                    CopyProfile(profile);
+                    _behaviour.profile = _copy;
+                    matches = Active && _signature == sig;
+                }
             }
-
-            return refresh;
         }
 
-        _nextRefresh = Time.unscaledTime + RefreshSeconds;
-        PostProcessingBehaviour source = game != null ? game.GetComponent<PostProcessingBehaviour>() : null;
-        PostProcessingProfile profile = source != null ? source.profile : null;
-        if (profile == null)
+        if (RuleLog.IsOn())
         {
-            bool refreshResult = Active;
-            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Refresh:52", RuleLog.HotSeconds))
-            {
-                ModLog.Every("RearColorGrading.Refresh:52", RuleLog.HotSeconds,
-                    $"RearColorGrading.Refresh: returns {refreshResult} (line 52)");
-            }
-
-            return refreshResult;
+            RuleLog.Every("RearColorGrading.Refresh", RuleLog.HotSeconds,
+                $"RearColorGrading.Refresh: returns {matches} (game={game})");
         }
 
-        string sig = Signature(profile);
-        if (profile == _source && sig == _signature)
-        {
-            bool refreshValue = Active;
-            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Refresh:54", RuleLog.HotSeconds))
-            {
-                ModLog.Every("RearColorGrading.Refresh:54", RuleLog.HotSeconds,
-                    $"RearColorGrading.Refresh: returns {refreshValue} (line 54)");
-            }
-
-            return refreshValue;
-        }
-
-        ModLog.Verbose("ColorGrading: game profile changed ('" + _sourceName + "' -> '" + profile.name + "', " +
-                       _signature + " -> " + sig + "), copying again");
-        Object.Destroy(_copy);
-        CopyProfile(profile);
-        _behaviour.profile = _copy;
-        {
-            bool refresh2 = Active && _signature == sig;
-            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Refresh:59", RuleLog.HotSeconds))
-            {
-                ModLog.Every("RearColorGrading.Refresh:59", RuleLog.HotSeconds,
-                    $"RearColorGrading.Refresh: returns {refresh2} (line 59)");
-            }
-
-            return refresh2;
-        }
+        return matches;
     }
 
     private void CopyProfile(PostProcessingProfile profile)
@@ -232,49 +184,23 @@ internal sealed class RearColorGrading
 
     private static string Enabled(PostProcessingProfile p)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Enabled", RuleLog.HotSeconds))
+        (string Name, bool On)[] states =
         {
-            ModLog.Every("RearColorGrading.Enabled", RuleLog.HotSeconds, $"RearColorGrading.Enabled(p={p})");
+            ("fog", p.fog.enabled), ("AA", p.antialiasing.enabled), ("AO", p.ambientOcclusion.enabled),
+            ("SSR", p.screenSpaceReflection.enabled), ("DoF", p.depthOfField.enabled),
+            ("motion blur", p.motionBlur.enabled), ("eye adaptation", p.eyeAdaptation.enabled),
+            ("bloom", p.bloom.enabled), ("colour grading", p.colorGrading.enabled), ("user LUT", p.userLut.enabled),
+            ("chromatic aberration", p.chromaticAberration.enabled), ("grain", p.grain.enabled),
+            ("vignette", p.vignette.enabled), ("dithering", p.dithering.enabled)
+        };
+        string[] on = states.Where(x => x.On).Select(x => x.Name).ToArray();
+        string enabled = on.Length > 0 ? string.Join(", ", on) : "nothing";
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("RearColorGrading.Enabled", RuleLog.HotSeconds,
+                $"RearColorGrading.Enabled: returns {enabled}");
         }
 
-        var sb = new StringBuilder();
-
-        void Add(string n, bool on)
-        {
-            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Add", RuleLog.HotSeconds))
-            {
-                ModLog.Every("RearColorGrading.Add", RuleLog.HotSeconds, $"RearColorGrading.Add(n={n}, on={on})");
-            }
-
-            if (on)
-            {
-                sb.Append(sb.Length > 0 ? ", " : "").Append(n);
-            }
-        }
-
-        Add("fog", p.fog.enabled);
-        Add("AA", p.antialiasing.enabled);
-        Add("AO", p.ambientOcclusion.enabled);
-        Add("SSR", p.screenSpaceReflection.enabled);
-        Add("DoF", p.depthOfField.enabled);
-        Add("motion blur", p.motionBlur.enabled);
-        Add("eye adaptation", p.eyeAdaptation.enabled);
-        Add("bloom", p.bloom.enabled);
-        Add("colour grading", p.colorGrading.enabled);
-        Add("user LUT", p.userLut.enabled);
-        Add("chromatic aberration", p.chromaticAberration.enabled);
-        Add("grain", p.grain.enabled);
-        Add("vignette", p.vignette.enabled);
-        Add("dithering", p.dithering.enabled);
-        {
-            string enabledResult = sb.Length > 0 ? sb.ToString() : "nothing";
-            if (RuleLog.IsOn() && ModLog.IsDue("RearColorGrading.Enabled:128", RuleLog.HotSeconds))
-            {
-                ModLog.Every("RearColorGrading.Enabled:128", RuleLog.HotSeconds,
-                    $"RearColorGrading.Enabled: returns {enabledResult} (line 128)");
-            }
-
-            return enabledResult;
-        }
+        return enabled;
     }
 }

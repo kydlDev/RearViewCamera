@@ -1,5 +1,6 @@
 // Plugin.cs - RearViewCamera: client-only rear view - a small camera window under the minimap (key N, to
 
+using System;
 using System.IO;
 using System.Reflection;
 using BepInEx;
@@ -23,14 +24,14 @@ namespace RearViewCamera;
 [BepInDependency("com.kydldev.KydlCore",
     "1.3.0")] // the UI (panel, input lock, KY hub): manifest KydlDev-KydlCore-1.1.3, same version
 // Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, ClientOnly - MIGRATION_PLAN part 0).
-public class Plugin : BaseUnityPlugin
+public sealed class Plugin : BaseUnityPlugin, IDisposable
 {
     // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG
     // heading (tests check it).
-    public const string ModGuid = "com.kydldev.RearViewCamera";
-    public const string ModName = "RearViewCamera";
-    public const string ModVersion = "2.0.3";
-    public const string BundleName = "rearviewcamera";
+    internal const string ModGuid = "com.kydldev.RearViewCamera";
+    internal const string ModName = "RearViewCamera";
+    internal const string ModVersion = "2.0.3";
+    internal const string BundleName = "rearviewcamera";
 
     private ConfigReloader _cfgWatcher;
     private ModInstaller _installer;
@@ -45,7 +46,7 @@ public class Plugin : BaseUnityPlugin
         Instance = this;
         ModLog.Init(Logger, ModName, () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value);
         ModLog.Info(ModName + " " + ModVersion + " loaded (dll built " +
-                    File.GetLastWriteTime(Assembly.GetExecutingAssembly().Location).ToString("yyyy-MM-dd HH:mm:ss") +
+                    File.GetLastWriteTime(typeof(Plugin).Assembly.Location).ToString("yyyy-MM-dd HH:mm:ss") +
                     ")");
 
         // 2.0.0: KydlCore owns the UI root, the log sinks of the UI kit and the input lock - this mod sets none of them
@@ -58,8 +59,8 @@ public class Plugin : BaseUnityPlugin
         Loc.Register(UiText.En);
 
         Bundle = LoadBundle();
-        new Harmony(ModGuid).PatchAll(Assembly
-            .GetExecutingAssembly()); // no Harmony patches today; new ones go into src/Integrations/Harmony
+        new Harmony(ModGuid).PatchAll(typeof(Plugin)
+            .Assembly); // no Harmony patches today; new ones go into src/Integrations/Harmony
         _installer = new ModInstaller(Config);
         bool installed = _installer.Install();
         KyConfigText.Register(Config); // after the last Bind: F6 / F1 texts come from English.json (1.3.0)
@@ -103,12 +104,7 @@ public class Plugin : BaseUnityPlugin
 
     private void OnDestroy()
     {
-        if (_cfgWatcher != null)
-        {
-            _cfgWatcher.Dispose();
-            _cfgWatcher = null;
-        }
-
+        Dispose();
         if (_installer != null)
         {
             _installer.Uninstall();
@@ -119,13 +115,25 @@ public class Plugin : BaseUnityPlugin
         ModLog.Verbose($"Plugin: destroyed ({ModGuid} {ModVersion})");
     }
 
+    /// Frees the config watcher.
+    public void Dispose()
+    {
+        if (_cfgWatcher != null)
+        {
+            _cfgWatcher.Dispose();
+            _cfgWatcher = null;
+        }
+
+        ModLog.Verbose($"Plugin: disposed, watcher={_cfgWatcher != null}");
+    }
+
     // 1) embedded in the DLL (Kydl.Mod.targets embeds Assets\<bundle>; read fully into memory: LoadFromStream breaks
     // once the stream
     //    is disposed), 2) the file next to the DLL (the Gale test profile gets both). No bundle at all is normal for a
     //    new mod.
     private static AssetBundle LoadBundle()
     {
-        var asm = Assembly.GetExecutingAssembly();
+        Assembly asm = typeof(Plugin).Assembly;
         foreach (string res in asm.GetManifestResourceNames())
         {
             if (res != BundleName && !res.EndsWith("." + BundleName))

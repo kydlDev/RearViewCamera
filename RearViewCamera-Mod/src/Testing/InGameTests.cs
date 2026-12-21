@@ -19,8 +19,10 @@ namespace RearViewCamera.Testing;
 /// </summary>
 internal static class InGameTests
 {
+    private const float BuriedMetres = 6f;
+
     /// The player config is bound and the mod is switched on.
-    private static string Startup_ConfigBound()
+    internal static string Startup_ConfigBound()
     {
         if (ModSettings.EnableMod == null)
         {
@@ -36,9 +38,9 @@ internal static class InGameTests
 
     /// The small window would sit fully on screen, 16:9, under the minimap (computed with the controller's minimap
     /// lookup, nothing is shown).
-    private static string World_SmallCameraLayout()
+    internal static string World_SmallCameraLayout()
     {
-        bool map = RearViewController.TryMinimapEdges(out float right, out float bottom);
+        bool map = MinimapLocator.TryEdges(out float right, out float bottom);
         var anchor = new MinimapAnchor(map ? right : null, map ? bottom : null, ModSettings.MinimapGap.Value,
             ModSettings.ScreenMargin.Value);
         HudRect r = SmallCameraLayout.Place(new ScreenSize(Screen.width, Screen.height), ModSettings.SmallHeight.Value,
@@ -69,7 +71,7 @@ internal static class InGameTests
     }
 
     /// R12: which keys the rear view really uses this session (backup Home / End when the configured key is taken).
-    private static string World_KeyBindings()
+    internal static string World_KeyBindings()
     {
         KeyBindings k = RearViewController.KeyUse;
         string detail = "small " + ModSettings.SmallCameraKey.Value.MainKey + " -> " + k.SmallKey + " (" +
@@ -85,7 +87,7 @@ internal static class InGameTests
 
     /// User 2026-10-31 (camera inside a hill showed "a clear cut through the ground"): a wanted camera position under
     /// the ground comes out above it, and the way from the eye to the result crosses no solid.
-    private static string World_CameraOutOfTerrain()
+    internal static string World_CameraOutOfTerrain()
     {
         Player p = Player.m_localPlayer;
         if (p == null)
@@ -103,7 +105,7 @@ internal static class InGameTests
         }
 
         float ground = zs.GetGroundHeight(wanted);
-        wanted.y = ground - 6f; // 6 m inside the hill / ground
+        wanted.y = ground - BuriedMetres; // inside the hill / ground
         Vector3 got = RearViewRenderer.OutOfTerrain(eye, wanted);
         float groundAtGot = zs.GetGroundHeight(got);
         bool aboveGround = got.y >= groundAtGot + 0.4f;
@@ -115,11 +117,15 @@ internal static class InGameTests
     }
 
     /// What is shown right now (manual test: press N / hold J, then PageDown to re-run).
-    private static string World_ShownMode()
+    internal static string World_ShownMode()
     {
         RearViewMode mode = RearViewController.Shown;
-        return mode == RearViewMode.Off
-            ? "SKIP: rear view is off (press N or hold J, then PageDown)"
-            : "PASS: " + mode + (mode == RearViewMode.Small ? ", window " + RearViewController.LastRect : "");
+        if (mode == RearViewMode.Off)
+        {
+            return "SKIP: rear view is off (press N or hold J, then PageDown)";
+        }
+
+        string window = mode == RearViewMode.Small ? ", window " + RearViewController.LastRect : "";
+        return "PASS: " + mode + window;
     }
 }

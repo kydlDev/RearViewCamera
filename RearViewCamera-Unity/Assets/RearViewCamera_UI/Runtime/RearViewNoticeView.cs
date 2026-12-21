@@ -12,6 +12,13 @@ namespace RearViewCamera.Ui;
 /// </summary>
 internal sealed class RearViewNoticeView
 {
+    private const float LeftPercent = 2f;
+    private const float TopPercent = 40f;
+    private const float MaxWidthPercent = 30f;
+    private const float PaddingSide = 14f;
+    private const float PaddingVertical = 10f;
+    private const float AccentWidth = 3f;
+
     private readonly Label _text;
 
     private RearViewNoticeView(VisualElement box, Label text)
@@ -26,15 +33,15 @@ internal sealed class RearViewNoticeView
     {
         var box = new VisualElement { name = "RearViewCamera_Notice", pickingMode = PickingMode.Ignore };
         box.style.position = Position.Absolute;
-        box.style.left = Length.Percent(2);
-        box.style.top = Length.Percent(40);
-        box.style.maxWidth = Length.Percent(30);
+        box.style.left = Length.Percent(LeftPercent);
+        box.style.top = Length.Percent(TopPercent);
+        box.style.maxWidth = Length.Percent(MaxWidthPercent);
         box.style.backgroundColor = UiKit.Panel;
-        box.style.paddingLeft = 14;
-        box.style.paddingRight = 14;
-        box.style.paddingTop = 10;
-        box.style.paddingBottom = 10;
-        box.style.borderLeftWidth = 3;
+        box.style.paddingLeft = PaddingSide;
+        box.style.paddingRight = PaddingSide;
+        box.style.paddingTop = PaddingVertical;
+        box.style.paddingBottom = PaddingVertical;
+        box.style.borderLeftWidth = AccentWidth;
         box.style.borderLeftColor = UiKit.Gold;
         box.style.display = DisplayStyle.None;
         var text = new Label { pickingMode = PickingMode.Ignore };

@@ -28,6 +28,7 @@ internal sealed class KeyBindings
 {
     private const KeyCode SmallBackup = KeyCode.Home;
     private const KeyCode FullBackup = KeyCode.End;
+    private const string OtherKeyOwner = "RearViewCamera's other key";
 
     private static readonly FieldInfo ButtonsField = AccessTools.Field(typeof(ZInput), "m_buttons");
 
@@ -42,34 +43,37 @@ internal sealed class KeyBindings
     internal KeyState SmallState { get; private set; } = KeyState.Unbound;
     internal KeyState FullState { get; private set; } = KeyState.Unbound;
 
-    /// Expected outcome: returns whether the keys were (re)checked in this call.
+    /// <summary>Expected outcome: returns whether the keys were (re)checked in this call.</summary>
     internal bool CheckIfNeeded()
     {
         KeyCode small = ModSettings.SmallCameraKey.Value.MainKey, full = ModSettings.FullScreenKey.Value.MainKey;
         string sig = small + "/" + full;
-        if (sig == _checkedFor)
+        bool changed = sig != _checkedFor;
+        if (changed)
         {
-            bool checkIfNeeded = sig != _checkedFor;
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.CheckIfNeeded:38", RuleLog.HotSeconds))
-            {
-                ModLog.Every("KeyBindings.CheckIfNeeded:38", RuleLog.HotSeconds,
-                    $"KeyBindings.CheckIfNeeded: returns {checkIfNeeded} (line 38)");
-            }
-
-            return checkIfNeeded;
+            Recheck(sig, small, full);
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("KeyBindings.CheckIfNeeded", RuleLog.HotSeconds,
+                $"KeyBindings.CheckIfNeeded: returns {changed} (keys {sig})");
+        }
+
+        return changed;
+    }
+
+    private void Recheck(string sig, KeyCode small, KeyCode full)
+    {
         _checkedFor = sig;
         Dictionary<KeyCode, string> owners = Collect(new[] { small, full, SmallBackup, FullBackup });
         _owners = owners;
-
         SmallState = KeyConflict.Resolve((int)small, (int)SmallBackup,
             k => owners.ContainsKey((KeyCode)k) || (k != 0 && k == (int)full), out int s);
         SmallKey = (KeyCode)s;
         FullState = KeyConflict.Resolve((int)full, (int)FullBackup,
             k => owners.ContainsKey((KeyCode)k) || (k != 0 && k == s), out int f);
         FullKey = (KeyCode)f;
-
         ModLog.Info("KeyBindings: small camera " + small + " -> " + SmallKey + " (" + SmallState + "), full screen " +
                     full + " -> " + FullKey + " (" + FullState + ")"
                     + "; checked against " + owners.Count + " taken key(s) of interest");
@@ -77,119 +81,81 @@ internal sealed class KeyBindings
             Owner(owners, SmallBackup, full));
         Tell("FullScreenKey", full, FullBackup, FullState, Owner(owners, full, SmallKey),
             Owner(owners, FullBackup, SmallKey));
-        {
-            bool checkIfNeededResult = sig == _checkedFor;
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.CheckIfNeeded:52", RuleLog.HotSeconds))
-            {
-                ModLog.Every("KeyBindings.CheckIfNeeded:52", RuleLog.HotSeconds,
-                    $"KeyBindings.CheckIfNeeded: returns {checkIfNeededResult} (line 52)");
-            }
-
-            return checkIfNeededResult;
-        }
     }
 
     private static string Owner(Dictionary<KeyCode, string> owners, KeyCode key, KeyCode ourOther)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.Owner", RuleLog.HotSeconds))
-        {
-            ModLog.Every("KeyBindings.Owner", RuleLog.HotSeconds,
-                $"KeyBindings.Owner(owners={owners}, key={key}, ourOther={ourOther})");
-        }
-
+        string owner = "?";
         if (owners.TryGetValue(key, out string who))
         {
-            string ownerResult = who;
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.Owner:58", RuleLog.HotSeconds))
-            {
-                ModLog.Every("KeyBindings.Owner:58", RuleLog.HotSeconds,
-                    $"KeyBindings.Owner: returns {ownerResult} (line 58)");
-            }
-
-            return ownerResult;
+            owner = who;
         }
-
+        else if (key == ourOther)
         {
-            string ownerValue = key == ourOther ? "RearViewCamera's other key" : "?";
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.Owner:59", RuleLog.HotSeconds))
-            {
-                ModLog.Every("KeyBindings.Owner:59", RuleLog.HotSeconds,
-                    $"KeyBindings.Owner: returns {ownerValue} (line 59)");
-            }
-
-            return ownerValue;
+            owner = OtherKeyOwner;
         }
+        else
+        {
+            // another mod or the game does not use this key: stays unknown
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("KeyBindings.Owner", RuleLog.HotSeconds,
+                $"KeyBindings.Owner: returns {owner} (key={key}, ourOther={ourOther})");
+        }
+
+        return owner;
     }
 
     /// The configured key is pressed but does nothing this session (state Off). Expected outcome: the note text, or
     /// null when the key works.
     internal string NoticeFor(KeyCode pressed)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.NoticeFor", RuleLog.HotSeconds))
-        {
-            ModLog.Every("KeyBindings.NoticeFor", RuleLog.HotSeconds, $"KeyBindings.NoticeFor(pressed={pressed})");
-        }
-
         KeyCode small = ModSettings.SmallCameraKey.Value.MainKey, full = ModSettings.FullScreenKey.Value.MainKey;
+        string notice = null;
         if (pressed == small && SmallState == KeyState.Off)
         {
-            string noticeFor = Loc.T("rearviewcamera_notice_key_off", small.ToString(), Owner(_owners, small, full),
+            notice = Loc.T("rearviewcamera_notice_key_off", small.ToString(), Owner(_owners, small, full),
                 SmallBackup.ToString(), Owner(_owners, SmallBackup, full), "SmallCameraKey");
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.NoticeFor:68", RuleLog.HotSeconds))
-            {
-                ModLog.Every("KeyBindings.NoticeFor:68", RuleLog.HotSeconds,
-                    $"KeyBindings.NoticeFor: returns {noticeFor} (line 68)");
-            }
-
-            return noticeFor;
         }
-
-        if (pressed == full && FullState == KeyState.Off)
+        else if (pressed == full && FullState == KeyState.Off)
         {
-            string noticeForResult = Loc.T("rearviewcamera_notice_key_off", full.ToString(),
-                Owner(_owners, full, SmallKey), FullBackup.ToString(), Owner(_owners, FullBackup, SmallKey),
-                "FullScreenKey");
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.NoticeFor:70", RuleLog.HotSeconds))
-            {
-                ModLog.Every("KeyBindings.NoticeFor:70", RuleLog.HotSeconds,
-                    $"KeyBindings.NoticeFor: returns {noticeForResult} (line 70)");
-            }
-
-            return noticeForResult;
+            notice = Loc.T("rearviewcamera_notice_key_off", full.ToString(), Owner(_owners, full, SmallKey),
+                FullBackup.ToString(), Owner(_owners, FullBackup, SmallKey), "FullScreenKey");
         }
-
+        else
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.NoticeFor:71", RuleLog.HotSeconds))
-            {
-                ModLog.Every("KeyBindings.NoticeFor:71", RuleLog.HotSeconds,
-                    $"KeyBindings.NoticeFor: returns null (line 71) - inputs (pressed={pressed})");
-            }
-
-            return null;
+            // no other case: the value set above stays
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("KeyBindings.NoticeFor", RuleLog.HotSeconds,
+                $"KeyBindings.NoticeFor: returns {notice ?? "null"} (pressed={pressed})");
+        }
+
+        return notice;
     }
 
     private static void Tell(string entry, KeyCode configured, KeyCode backup, KeyState state, string owner,
         string backupOwner)
     {
-        string msg = null;
-        if (state == KeyState.Backup)
+        string msg = state switch
         {
-            msg = Loc.T("rearviewcamera_msg_key_backup", configured.ToString(), owner, backup.ToString(), entry);
-        }
-        else if (state == KeyState.Off)
-        {
-            msg = Loc.T("rearviewcamera_msg_key_off", configured.ToString(), owner, backup.ToString(), backupOwner,
-                entry);
-        }
-
+            KeyState.Backup => Loc.T("rearviewcamera_msg_key_backup", configured.ToString(), owner,
+                backup.ToString(), entry),
+            KeyState.Off => Loc.T("rearviewcamera_msg_key_off", configured.ToString(), owner, backup.ToString(),
+                backupOwner, entry),
+            _ => null
+        };
         if (msg == null)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.Tell:81", RuleLog.HotSeconds))
+            if (RuleLog.IsOn())
             {
-                ModLog.Every("KeyBindings.Tell:81", RuleLog.HotSeconds,
-                    $"KeyBindings.Tell: returns (line 81) - inputs (entry={entry}, configured={configured}, " +
-                    $"backup={backup}, state={state}, owner={owner}, backupOwner={backupOwner})");
+                ModLog.Every("KeyBindings.Tell", RuleLog.HotSeconds,
+                    $"KeyBindings.Tell: nothing to tell for {entry}, state {state} (configured={configured}, " +
+                    $"backup={backup}, owner={owner}, backupOwner={backupOwner})");
             }
 
             return;
@@ -210,55 +176,10 @@ internal sealed class KeyBindings
         wanted.Remove(KeyCode.None);
         var owners = new Dictionary<KeyCode, string>();
         int entries = 0;
-        foreach (PluginInfo info in Chainloader.PluginInfos.Values)
+        foreach (PluginInfo info in Chainloader.PluginInfos.Values.Where(i => i != null && i.Instance != null &&
+                                                                              i.Metadata.GUID != Plugin.ModGuid))
         {
-            if (info == null || info.Instance == null || info.Metadata.GUID == Plugin.ModGuid)
-            {
-                continue;
-            }
-
-            ConfigFile cfg;
-            try
-            {
-                cfg = info.Instance.Config;
-            }
-            catch (NullReferenceException ex)
-            {
-                ModLog.Verbose(
-                    $"KeyBindings: {info.Metadata.GUID} has no readable config " +
-                    $"({ex.GetType().FullName}: {ex.Message}) - its keys are not checked");
-                continue;
-            }
-
-            if (cfg == null)
-            {
-                continue;
-            }
-
-            foreach (KeyValuePair<ConfigDefinition, ConfigEntryBase> kv in cfg)
-            {
-                KeyCode k = KeyCode.None;
-                object v = kv.Value.BoxedValue;
-                if (v is KeyCode kc)
-                {
-                    k = kc;
-                }
-                else if (v is KeyboardShortcut ks && !HasModifiers(ks))
-                {
-                    k = ks.MainKey;
-                }
-
-                if (k == KeyCode.None)
-                {
-                    continue;
-                }
-
-                entries++;
-                if (wanted.Contains(k) && !owners.ContainsKey(k))
-                {
-                    owners[k] = info.Metadata.Name + " [" + kv.Key.Section + "] " + kv.Key.Key;
-                }
-            }
+            entries += CollectPlugin(info, wanted, owners);
         }
 
         int game = GameBindings(wanted, owners);
@@ -267,23 +188,83 @@ internal sealed class KeyBindings
         return owners;
     }
 
-    private static bool HasModifiers(KeyboardShortcut ks)
+    /// The key an entry holds (a KeyCode, or a KeyboardShortcut without modifiers), None for any other entry.
+    private static KeyCode KeyOf(object value)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.HasModifiers", RuleLog.HotSeconds))
+        KeyCode key = KeyCode.None;
+        if (value is KeyCode kc)
         {
-            ModLog.Every("KeyBindings.HasModifiers", RuleLog.HotSeconds, $"KeyBindings.HasModifiers(ks={ks})");
+            key = kc;
+        }
+        else if (value is KeyboardShortcut ks && !HasModifiers(ks))
+        {
+            key = ks.MainKey;
+        }
+        else
+        {
+            // no other case: the value set above stays
         }
 
+        if (RuleLog.IsOn())
         {
-            bool firstOrDefault = ks.Modifiers.FirstOrDefault() != KeyCode.None;
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.HasModifiers:120", RuleLog.HotSeconds))
+            ModLog.Every("KeyBindings.KeyOf", RuleLog.HotSeconds, $"KeyBindings.KeyOf: returns {key}");
+        }
+
+        return key;
+    }
+
+    /// Adds the wanted keys one plugin's config uses to <paramref name="owners" />
+    /// . Returns how many key entries it has.
+    private static int CollectPlugin(PluginInfo info, HashSet<KeyCode> wanted, Dictionary<KeyCode, string> owners)
+    {
+        ConfigFile cfg;
+        try
+        {
+            cfg = info.Instance.Config;
+        }
+        catch (Exception ex)
+        {
+            ModLog.Verbose(
+                $"KeyBindings: {info.Metadata.GUID} has no readable config " +
+                $"({ex.GetType().FullName}: {ex.Message}) - its keys are not checked");
+            return 0;
+        }
+
+        int entries = 0;
+        foreach (KeyValuePair<ConfigDefinition, ConfigEntryBase> kv in cfg ?? new ConfigFile(string.Empty, false))
+        {
+            KeyCode k = KeyOf(kv.Value.BoxedValue);
+            if (k == KeyCode.None)
             {
-                ModLog.Every("KeyBindings.HasModifiers:120", RuleLog.HotSeconds,
-                    $"KeyBindings.HasModifiers: returns {firstOrDefault} (line 120)");
+                continue;
             }
 
-            return firstOrDefault;
-        } // no modifier -> None -> false
+            entries++;
+            if (wanted.Contains(k) && !owners.ContainsKey(k))
+            {
+                owners[k] = info.Metadata.Name + " [" + kv.Key.Section + "] " + kv.Key.Key;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("KeyBindings.CollectPlugin", RuleLog.HotSeconds,
+                $"KeyBindings.CollectPlugin: returns {entries} for {info.Metadata.GUID}");
+        }
+
+        return entries;
+    }
+
+    private static bool HasModifiers(KeyboardShortcut ks)
+    {
+        bool has = ks.Modifiers.FirstOrDefault() != KeyCode.None; // no modifier -> None -> false
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("KeyBindings.HasModifiers", RuleLog.HotSeconds,
+                $"KeyBindings.HasModifiers: returns {has} (ks={ks})");
+        }
+
+        return has;
     }
 
     /// The game's own keyboard bindings (ZInput.m_buttons, Unity Input System paths; both are private in the game, read
@@ -309,41 +290,50 @@ internal sealed class KeyBindings
             }
         }
 
-        if (!(ButtonsField.GetValue(z) is IDictionary buttons))
+        int n = 0;
+        if (ButtonsField.GetValue(z) is IDictionary buttons)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyBindings.GameBindings:142", RuleLog.HotSeconds))
+            foreach (DictionaryEntry e in buttons)
             {
-                ModLog.Every("KeyBindings.GameBindings:142", RuleLog.HotSeconds,
-                    $"KeyBindings.GameBindings: returns 0 (line 142) - inputs (wanted={wanted}, owners={owners})");
+                n += ClaimBindings(e, paths, owners);
             }
 
-            return 0;
+            ModLog.Verbose("KeyBindings: key paths checked: " +
+                           string.Join(", ", new List<string>(paths.Keys).ToArray()));
         }
 
-        int n = 0;
-        foreach (DictionaryEntry e in buttons)
+        if (RuleLog.IsOn())
         {
-            var def = e.Value as ZInput.ButtonDef;
-            InputAction action = def != null ? def.ButtonAction : null;
-            if (action == null)
-            {
-                continue;
-            }
+            ModLog.Every("KeyBindings.GameBindings", RuleLog.HotSeconds,
+                $"KeyBindings.GameBindings: returns {n} (wanted={wanted.Count}, owners={owners.Count})");
+        }
 
-            foreach (InputBinding b in action.bindings)
-            {
-                n++;
-                string p = b.effectivePath;
-                if (string.IsNullOrEmpty(p) || !paths.TryGetValue(p, out KeyCode k) || owners.ContainsKey(k))
-                {
-                    continue;
-                }
+        return n;
+    }
 
+    /// Marks the wanted keys one game button is bound to as taken by Valheim. Returns how many bindings it has.
+    private static int ClaimBindings(DictionaryEntry e, Dictionary<string, KeyCode> paths,
+        Dictionary<KeyCode, string> owners)
+    {
+        var def = e.Value as ZInput.ButtonDef;
+        InputAction action = def != null ? def.ButtonAction : null;
+        int n = 0;
+        foreach (InputBinding b in action != null ? action.bindings : default)
+        {
+            n++;
+            string p = b.effectivePath;
+            if (!string.IsNullOrEmpty(p) && paths.TryGetValue(p, out KeyCode k) && !owners.ContainsKey(k))
+            {
                 owners[k] = "Valheim (" + e.Key + ")";
             }
         }
 
-        ModLog.Verbose("KeyBindings: key paths checked: " + string.Join(", ", new List<string>(paths.Keys).ToArray()));
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("KeyBindings.ClaimBindings", RuleLog.HotSeconds,
+                $"KeyBindings.ClaimBindings: returns {n} for {e.Key}");
+        }
+
         return n;
     }
 }

@@ -64,26 +64,31 @@ internal sealed class RearViewKeyLogic
     /// One frame. Expected outcome: returns the mode for this frame, also kept in Current.
     internal RearViewMode Step(RearViewKeys keys, SmallCameraMode mode)
     {
+        TrackModeChange(mode);
+        RearViewMode next = NextMode(keys, out string why);
+        if (next != Current)
+        {
+            _log("RearViewKeyLogic: " + Current + " -> " + next + " (" + why + "; " + keys + ", mode " + _mode + ")");
+            Current = next;
+        }
+
+        RearViewMode step = Current;
         if (RuleLog.IsOn())
         {
             RuleLog.Every("RearViewKeyLogic.Step", RuleLog.HotSeconds,
-                $"RearViewKeyLogic.Step(keys={keys}, mode={mode})");
+                $"RearViewKeyLogic.Step: returns {step} (keys={keys}, mode={mode})");
         }
 
-        TrackModeChange(mode);
-        string why;
+        return step;
+    }
+
+    /// The mode the keys ask for this frame, with the reason in `why`.
+    private RearViewMode NextMode(RearViewKeys keys, out string why)
+    {
         RearViewMode next;
         if (keys.Blocked || keys.UiOpeningKey)
         {
-            if (!Suppressed)
-            {
-                _log("RearViewKeyLogic: keys suppressed (" +
-                     (keys.Blocked ? "text entry open" : "UI-opening key pressed") + "), toggle stays " +
-                     OnOff(ToggleOn));
-            }
-
-            Suppressed = true;
-            next = KeptMode();
+            next = Suppress(keys);
             why = "keys suppressed"; // logged on a change, covered by Reason_WhileBlocked_AFullScreenViewEnds
         }
         else if (Suppressed && (keys.SmallHeld || keys.FullHeld))
@@ -98,116 +103,132 @@ internal sealed class RearViewKeyLogic
         }
         else
         {
-            if (Suppressed)
-            {
-                Suppressed = false;
-                _log("RearViewKeyLogic: keys released after a block, input accepted again");
-            }
-
+            AcceptInputAgain();
             next = keys.MapOpen ? DecideOnMap(keys, out why) : Decide(keys, out why);
         }
 
-        if (next != Current)
+        if (RuleLog.IsOn())
         {
-            _log("RearViewKeyLogic: " + Current + " -> " + next + " (" + why + "; " + keys + ", mode " + _mode + ")");
-            Current = next;
+            RuleLog.Every("RearViewKeyLogic.NextMode", RuleLog.HotSeconds,
+                $"RearViewKeyLogic.NextMode: returns {next} because {why}");
         }
 
-        {
-            RearViewMode step = Current;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("RearViewKeyLogic.Step:78", RuleLog.HotSeconds,
-                    $"RearViewKeyLogic.Step: returns {step} (line 78)");
-            }
+        return next;
+    }
 
-            return step;
+    /// Text entry or a UI-opening key: the keys are ignored until released. Expected outcome: the kept mode.
+    private RearViewMode Suppress(RearViewKeys keys)
+    {
+        if (!Suppressed)
+        {
+            string cause = keys.Blocked ? "text entry open" : "UI-opening key pressed";
+            _log("RearViewKeyLogic: keys suppressed (" + cause + "), toggle stays " + OnOff(ToggleOn));
+        }
+
+        Suppressed = true;
+        RearViewMode kept = KeptMode();
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("RearViewKeyLogic.Suppress", RuleLog.HotSeconds,
+                $"RearViewKeyLogic.Suppress: returns {kept} (keys={keys})");
+        }
+
+        return kept;
+    }
+
+    /// The keys are free again after a block.
+    private void AcceptInputAgain()
+    {
+        if (Suppressed)
+        {
+            Suppressed = false;
+            _log("RearViewKeyLogic: keys released after a block, input accepted again");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("RearViewKeyLogic.AcceptInputAgain", RuleLog.HotSeconds,
+                $"RearViewKeyLogic.AcceptInputAgain: suppressed={Suppressed}");
         }
     }
 
     /// Free input (not suppressed). Expected outcome: the mode the keys ask for, with the reason in `why`.
     private RearViewMode Decide(RearViewKeys keys, out string why)
     {
-        if (RuleLog.IsOn())
-        {
-            RuleLog.Every("RearViewKeyLogic.Decide", RuleLog.HotSeconds, $"RearViewKeyLogic.Decide(keys={keys})");
-        }
-
         if (_mode == SmallCameraMode.Toggle && keys.SmallPressed)
         {
             ToggleOn = !ToggleOn;
             _log("RearViewKeyLogic: small-camera key pressed, toggle now " + OnOff(ToggleOn));
         }
 
+        RearViewMode decide;
         if (keys.FullHeld)
         {
             why = "full-screen key held";
-            {
-                RearViewMode decide = RearViewMode.FullScreen;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Every("RearViewKeyLogic.Decide:90", RuleLog.HotSeconds,
-                        $"RearViewKeyLogic.Decide: returns {decide} (line 90)");
-                }
-
-                return decide;
-            }
+            decide = RearViewMode.FullScreen;
         }
-
-        if (_mode == SmallCameraMode.Hold && keys.SmallHeld)
+        else if (_mode == SmallCameraMode.Hold && keys.SmallHeld)
         {
             why = "small-camera key held (Hold mode)";
-            {
-                RearViewMode decideResult = RearViewMode.Small;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Every("RearViewKeyLogic.Decide:91", RuleLog.HotSeconds,
-                        $"RearViewKeyLogic.Decide: returns {decideResult} (line 91)");
-                }
-
-                return decideResult;
-            }
+            decide = RearViewMode.Small;
         }
-
-        if (_mode == SmallCameraMode.Toggle && ToggleOn)
+        else if (_mode == SmallCameraMode.Toggle && ToggleOn)
         {
             why = "toggle on";
-            {
-                RearViewMode decideValue = RearViewMode.Small;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Every("RearViewKeyLogic.Decide:92", RuleLog.HotSeconds,
-                        $"RearViewKeyLogic.Decide: returns {decideValue} (line 92)");
-                }
-
-                return decideValue;
-            }
+            decide = RearViewMode.Small;
         }
-
-        why = _mode == SmallCameraMode.Toggle ? "toggle off, full-screen key not held" : "no key held";
+        else
         {
-            RearViewMode decide2 = RearViewMode.Off;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("RearViewKeyLogic.Decide:94", RuleLog.HotSeconds,
-                    $"RearViewKeyLogic.Decide: returns {decide2} (line 94)");
-            }
-
-            return decide2;
+            why = _mode == SmallCameraMode.Toggle ? "toggle off, full-screen key not held" : "no key held";
+            decide = RearViewMode.Off;
         }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("RearViewKeyLogic.Decide", RuleLog.HotSeconds,
+                $"RearViewKeyLogic.Decide: returns {decide} because {why} (keys={keys})");
+        }
+
+        return decide;
     }
 
     /// Large map open: only what is already shown as the small camera may stay; the key can only hide it. Expected
     /// outcome: Off or Small.
     private RearViewMode DecideOnMap(RearViewKeys keys, out string why)
     {
+        bool wasSmall = Current == RearViewMode.Small;
+        LogMapKeys(keys);
+        RearViewMode decide;
+        if (_mode == SmallCameraMode.Toggle && ToggleOn && (wasSmall || Current == RearViewMode.FullScreen))
+        {
+            why = "large map open, small camera was shown and stays";
+            decide = RearViewMode.Small;
+        }
+        else if (_mode == SmallCameraMode.Hold && keys.SmallHeld && wasSmall)
+        {
+            // Stryker disable once String : only logged when the mode changes, and Small -> Small never is (wasSmall is
+            // required here)
+            why = "large map open, small-camera key still held";
+            decide = RearViewMode.Small;
+        }
+        else
+        {
+            why = "large map open, nothing new is shown";
+            decide = RearViewMode.Off;
+        }
+
         if (RuleLog.IsOn())
         {
             RuleLog.Every("RearViewKeyLogic.DecideOnMap", RuleLog.HotSeconds,
-                $"RearViewKeyLogic.DecideOnMap(keys={keys})");
+                $"RearViewKeyLogic.DecideOnMap: returns {decide} because {why} (keys={keys})");
         }
 
-        bool wasSmall = Current == RearViewMode.Small;
+        return decide;
+    }
+
+    /// Keys pressed on the large map that can have no effect (or only hide the camera) are written to the log.
+    private void LogMapKeys(RearViewKeys keys)
+    {
         if (_mode == SmallCameraMode.Toggle && keys.SmallPressed)
         {
             if (ToggleOn)
@@ -228,70 +249,24 @@ internal sealed class RearViewKeyLogic
             _log("RearViewKeyLogic: full-screen key held on the large map - ignored");
         }
 
-        if (_mode == SmallCameraMode.Toggle && ToggleOn && (wasSmall || Current == RearViewMode.FullScreen))
+        if (RuleLog.IsOn())
         {
-            why = "large map open, small camera was shown and stays";
-            {
-                RearViewMode decideOnMap = RearViewMode.Small;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Every("RearViewKeyLogic.DecideOnMap:119", RuleLog.HotSeconds,
-                        $"RearViewKeyLogic.DecideOnMap: returns {decideOnMap} (line 119)");
-                }
-
-                return decideOnMap;
-            }
-        }
-
-        if (_mode == SmallCameraMode.Hold && keys.SmallHeld && wasSmall)
-        {
-            // Stryker disable once String : only logged when the mode changes, and Small -> Small never is (wasSmall is
-            // required here)
-            why = "large map open, small-camera key still held";
-            {
-                RearViewMode decideOnMapResult = RearViewMode.Small;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Every("RearViewKeyLogic.DecideOnMap:125", RuleLog.HotSeconds,
-                        $"RearViewKeyLogic.DecideOnMap: returns {decideOnMapResult} (line 125)");
-                }
-
-                return decideOnMapResult;
-            }
-        }
-
-        why = "large map open, nothing new is shown";
-        {
-            RearViewMode decideOnMapValue = RearViewMode.Off;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("RearViewKeyLogic.DecideOnMap:128", RuleLog.HotSeconds,
-                    $"RearViewKeyLogic.DecideOnMap: returns {decideOnMapValue} (line 128)");
-            }
-
-            return decideOnMapValue;
+            RuleLog.Every("RearViewKeyLogic.LogMapKeys", RuleLog.HotSeconds,
+                $"RearViewKeyLogic.LogMapKeys: toggle on={ToggleOn} (keys={keys})");
         }
     }
 
     /// While keys are ignored only an on toggle keeps showing; a held key (Hold / full screen) does not.
     private RearViewMode KeptMode()
     {
+        RearViewMode keptMode = _mode == SmallCameraMode.Toggle && ToggleOn ? RearViewMode.Small : RearViewMode.Off;
         if (RuleLog.IsOn())
         {
             RuleLog.Every("RearViewKeyLogic.KeptMode", RuleLog.HotSeconds,
-                $"RearViewKeyLogic.KeptMode() - mode={_mode}, toggle on={ToggleOn}");
+                $"RearViewKeyLogic.KeptMode: returns {keptMode} (mode={_mode}, toggle on={ToggleOn})");
         }
 
-        {
-            RearViewMode keptMode = _mode == SmallCameraMode.Toggle && ToggleOn ? RearViewMode.Small : RearViewMode.Off;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("RearViewKeyLogic.KeptMode:135", RuleLog.HotSeconds,
-                    $"RearViewKeyLogic.KeptMode: returns {keptMode} (line 135)");
-            }
-
-            return keptMode;
-        }
+        return keptMode;
     }
 
     private void TrackModeChange(SmallCameraMode mode)

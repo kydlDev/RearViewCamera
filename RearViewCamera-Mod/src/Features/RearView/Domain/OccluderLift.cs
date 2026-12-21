@@ -12,6 +12,9 @@ namespace RearViewCamera.Logic;
 /// </summary>
 internal static class OccluderLift
 {
+    private const double MaxPitchDegrees = 89.0;
+    private const double DegreesPerRadian = 180.0 / Math.PI;
+
     /// <param name="eyeY">Player eye height, metres (world).</param>
     /// <param name="occluderTopY">Top of the animal's collider, metres (world).</param>
     /// <param name="clearance">How far above the animal's top the camera goes, metres.</param>
@@ -35,7 +38,7 @@ internal static class OccluderLift
         // Stryker disable once Equality : raise == 0 gives atan2(0, lookAhead) = 0 degrees anyway
         pitchDegrees = raise <= 0f || lookAhead <= 0f
             ? 0f
-            : (float)Math.Min(89.0, Math.Atan2(raise, lookAhead) * 180.0 / Math.PI);
+            : (float)Math.Min(MaxPitchDegrees, Math.Atan2(raise, lookAhead) * DegreesPerRadian);
     }
 
     /// Moves `current` towards `target` by at most speed * seconds (smooth lift, no jumps at 15 renders a second).
