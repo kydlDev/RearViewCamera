@@ -14,8 +14,15 @@ public class StructEqualityTests
 {
     private static HudRect Rect()
     {
-        return new HudRect
-            { X = 1f, Y = 2f, Width = 3f, Height = 4f, Clamped = true, UnderMinimap = true, UnderIcons = true };
+        HudRect rect = default;
+        rect.X = 1f;
+        rect.Y = 2f;
+        rect.Width = 3f;
+        rect.Height = 4f;
+        rect.Clamped = true;
+        rect.UnderMinimap = true;
+        rect.UnderIcons = true;
+        return rect;
     }
 
     [Test]
@@ -81,11 +88,15 @@ public class StructEqualityTests
 
     private static RearViewKeys AllOn()
     {
-        return new RearViewKeys
-        {
-            SmallHeld = true, SmallPressed = true, FullHeld = true, Blocked = true, UiOpeningKey = true,
-            MapOpen = true, ScreenHidden = true
-        };
+        RearViewKeys keys = default;
+        keys.SmallHeld = true;
+        keys.SmallPressed = true;
+        keys.FullHeld = true;
+        keys.Blocked = true;
+        keys.UiOpeningKey = true;
+        keys.MapOpen = true;
+        keys.ScreenHidden = true;
+        return keys;
     }
 
     [Test]
