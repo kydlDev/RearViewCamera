@@ -1,0 +1,52 @@
+{
+  "name": "small-held-only",
+  "description": "A key that is only HELD (no key-down flag: it was already down before) does not toggle the small window; a real press afterwards does",
+  "timeout": 60,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "RearViewCamera.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "hook",
+      "name": "RearViewCamera.shown",
+      "expect": "Off"
+    },
+    {
+      "do": "pressKey",
+      "key": "N",
+      "down": false,
+      "frames": 20
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "RearViewCamera.shown",
+      "expect": "Off",
+      "label": "held-only N shows nothing"
+    },
+    {
+      "do": "toggleSmall"
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "RearViewCamera"
+    }
+  ]
+}

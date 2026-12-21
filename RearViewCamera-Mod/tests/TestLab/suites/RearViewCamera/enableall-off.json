@@ -60,30 +60,7 @@
       "timeout": 5
     },
     {
-      "do": "pressKey",
-      "key": "N"
-    },
-    {
-      "do": "wait",
-      "until": {
-        "check": "hook",
-        "name": "RearViewCamera.shown",
-        "expect": "Small"
-      },
-      "timeout": 5
-    },
-    {
-      "do": "pressKey",
-      "key": "N"
-    },
-    {
-      "do": "wait",
-      "until": {
-        "check": "hook",
-        "name": "RearViewCamera.shown",
-        "expect": "Off"
-      },
-      "timeout": 5
+      "do": "toggleSmall"
     },
     {
       "do": "console",

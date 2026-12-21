@@ -30,7 +30,6 @@ internal static class RearViewController
     private static RearViewHudView _hud;
     private static BlockReason _lastBlock = BlockReason.None;
     private static string _lastOffReason = "";
-    private static string _lastScreen = "";
     private static float _nextDiagnostic;
     private static bool _disabledForSession;
     private static bool _wasPaused;
@@ -128,7 +127,7 @@ internal static class RearViewController
         KeyUse.CheckIfNeeded(); // once per session + after the player changes a key (R12)
         bool mapOpen = ScreenState.MapOpen();
         string hiding = ScreenState.HidingScreen(Player.m_localPlayer);
-        LogScreen(hiding, mapOpen);
+        ScreenLogger.Log(hiding, mapOpen);
         var keys = new RearViewKeys
         {
             MapOpen = mapOpen,
@@ -154,37 +153,6 @@ internal static class RearViewController
         }
 
         return wanted;
-    }
-
-    /// Logs when the open screen changes.
-    private static void LogScreen(string hiding, bool mapOpen)
-    {
-        string screen = hiding ?? (mapOpen ? "large map" : "");
-        if (screen != _lastScreen)
-        {
-            string note = "";
-            if (hiding != null)
-            {
-                note = " (rear view hidden, state kept)";
-            }
-            else if (mapOpen)
-            {
-                note = " (map: may only hide)";
-            }
-            else
-            {
-                // no other case: the value set above stays
-            }
-
-            ModLog.Verbose("Controller: screen '" + _lastScreen + "' -> '" + screen + "'" + note);
-            _lastScreen = screen;
-        }
-
-        if (RuleLog.IsOn())
-        {
-            RuleLog.Every("RearViewController.LogScreen", RuleLog.HotSeconds,
-                $"RearViewController.LogScreen: screen '{screen}' (hiding={hiding ?? "none"}, map={mapOpen})");
-        }
     }
 
     /// Every frame after Update (Plugin.LateUpdate), behind the safety net. Expected outcome: returns whether a frame

@@ -109,6 +109,7 @@
     "hub-page",
     "config-text",
     "small-toggle",
+    "small-held-only",
     "small-pad",
     "fullscreen-hold",
     "enableall-off",
