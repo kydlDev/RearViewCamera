@@ -17,9 +17,8 @@ namespace RearViewCamera;
 ///     The game side of the rear view: reads the keys (ZInput) and the text-entry block every frame, asks
 ///     <see cref="RearViewKeyLogic" /> what to show, places the small window under the minimap
 ///     (<see cref="SmallCameraLayout" />), keeps the renderer's texture at the needed size and renders in LateUpdate
-///     (after the player and camera moved). Nothing exists until the rear view is first
-///     shown;
-///     hiding it frees camera and texture again.
+///     (after the player and camera moved). Nothing exists until the rear view is first shown; hiding it frees camera
+///     and texture again.
 /// </summary>
 internal static class RearViewController
 {
@@ -230,8 +229,8 @@ internal static class RearViewController
             _disabledForSession = true;
             message = Loc.T("rearviewcamera_msg_off");
             ModLog.Error(
-                $"Controller: rear view switched off for this session (errors at every quality level; last " +
-                $"at {where}: {e.GetType().FullName})");
+                $"Controller: rear view switched off for this session (errors at every quality level; last at " +
+                $"{where}: {e.GetType().FullName})");
         }
 
         if (RuleLog.IsOn())

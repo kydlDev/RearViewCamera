@@ -75,8 +75,8 @@ internal sealed class KeyBindings
             k => owners.ContainsKey((KeyCode)k) || (k != 0 && k == s), out int f);
         FullKey = (KeyCode)f;
         ModLog.Info("KeyBindings: small camera " + small + " -> " + SmallKey + " (" + SmallState + "), full screen " +
-                    full + " -> " + FullKey + " (" + FullState + ")"
-                    + "; checked against " + owners.Count + " taken key(s) of interest");
+                    full + " -> " + FullKey + " (" + FullState + "); checked " +
+                    "against " + owners.Count + " taken key(s) of interest");
         Tell("SmallCameraKey", small, SmallBackup, SmallState, Owner(owners, small, full),
             Owner(owners, SmallBackup, full));
         Tell("FullScreenKey", full, FullBackup, FullState, Owner(owners, full, SmallKey),
@@ -224,8 +224,8 @@ internal sealed class KeyBindings
         catch (Exception ex)
         {
             ModLog.Verbose(
-                $"KeyBindings: {info.Metadata.GUID} has no readable config " +
-                $"({ex.GetType().FullName}: {ex.Message}) - its keys are not checked");
+                $"KeyBindings: {info.Metadata.GUID} has no readable config ({ex.GetType().FullName}: {ex.Message}) - " +
+                $"its keys are not checked");
             return 0;
         }
 

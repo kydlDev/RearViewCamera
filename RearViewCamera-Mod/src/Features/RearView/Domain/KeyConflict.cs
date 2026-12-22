@@ -32,8 +32,7 @@ internal static class KeyConflict
     /// <param name="backup">The fixed backup key (Home for the small camera, End for full screen).</param>
     /// <param name="taken">Whether a key is used by the game or another mod (or by this mod's other key).</param>
     /// <param name="used">The key to read this session (0 = none).</param> Expected outcome: the state, with
-    /// <paramref name="used" />
-    /// set accordingly.
+    /// <paramref name="used" /> set accordingly.
     internal static KeyState Resolve(int configured, int backup, Func<int, bool> taken, out int used)
     {
         KeyState state;

@@ -11,11 +11,9 @@ namespace RearViewCamera.Rendering;
 /// <summary>
 ///     T-008 step 3 (user, 2026-10-25: "game's colour grading", D-022): gives the rear camera the game camera's
 ///     post-processing profile, reduced to colour grading (+ user LUT). A COPY of the profile is used, so the game's
-///     own profile is never
-///     changed;
-///     everything else in it (bloom, AO, motion blur, anti-aliasing, eye adaptation, ...) is switched off in the copy,
-///     because the user asked for colours only and those effects cost more or smear with a camera that renders 15 times
-///     a second.
+///     own profile is never changed; everything else in it (bloom, AO, motion blur, anti-aliasing, eye adaptation, ...)
+///     is switched off in the copy, because the user asked for colours only and those effects cost more or smear with a
+///     camera that renders 15 times a second.
 /// </summary>
 internal sealed class RearColorGrading
 {

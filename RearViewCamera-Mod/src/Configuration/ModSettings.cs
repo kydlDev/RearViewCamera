@@ -189,9 +189,8 @@ internal static class ModSettings
 
         StatusEffects = c.Bind("SmallCamera", "StatusEffects", StatusIconPlacement.Under,
             "How the small camera treats the status-effect icons under the minimap. Under: it moves down below the " +
-            "icons that are showing. "
-            + "Behind: it stays in place and the icons are drawn over the camera picture. OnTop: it stays in place " +
-            "and covers the icons.");
+            "icons that are showing. Behind: it stays in place and the icons are drawn over the camera picture. " +
+            "OnTop: it stays in place and covers the icons.");
         CameraDistance = c.Bind("Camera", "DistanceBehind", DefaultDistance, new ConfigDescription(
             "How far behind your eyes the rear camera sits, metres.",
             new AcceptableValueRange<float>(MinDistance, MaxDistance)));

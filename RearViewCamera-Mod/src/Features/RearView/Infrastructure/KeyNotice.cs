@@ -19,8 +19,7 @@ internal static class KeyNotice
     private static RearViewNoticeView _notice;
     private static float _noticeUntil;
 
-    /// Every frame. <paramref name="sessionDisabled" />
-    /// = the rear view is switched off for this session.
+    /// Every frame. <paramref name="sessionDisabled" /> = the rear view is switched off for this session.
     internal static void Tick(bool sessionDisabled)
     {
         if (_notice != null && _noticeUntil > 0f && Time.unscaledTime >= _noticeUntil)

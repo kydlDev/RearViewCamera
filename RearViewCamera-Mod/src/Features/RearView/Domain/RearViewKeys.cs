@@ -6,7 +6,7 @@ using RearViewCamera.Core;
 namespace RearViewCamera.Logic;
 
 /// <summary>
-///     The key state of one frame, read by the controller from the game and handed to <see cref="RearViewKeyLogic" /> .
+///     The key state of one frame, read by the controller from the game and handed to <see cref="RearViewKeyLogic" />.
 /// </summary>
 internal struct RearViewKeys : IEquatable<RearViewKeys>
 {

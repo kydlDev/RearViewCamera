@@ -27,8 +27,8 @@ namespace RearViewCamera.Logic;
 ///         unasked.
 ///     </para>
 ///     <para>
-///         Large map open (D-026): a shown small camera stays (toggle on / key held); its key can only hide it;
-///         nothing new is shown and the full-screen view never opens.
+///         Large map open (D-026): a shown small camera stays (toggle on / key held); its key can only hide it; nothing
+///         new is shown and the full-screen view never opens.
 ///     </para>
 ///     <para>
 ///         Inventory / menu / loading screen open (D-036): nothing is shown, presses are ignored, the toggle is kept,

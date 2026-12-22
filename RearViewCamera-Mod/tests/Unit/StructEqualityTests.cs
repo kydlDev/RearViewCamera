@@ -130,7 +130,7 @@ public class StructEqualityTests
     public void RearViewKeys_ToString_NamesEveryFlag()
     {
         Assert.That(AllOn().ToString(),
-            Is.EqualTo("small held True, small pressed True, full held True, blocked True, ui key True, " +
-                       "map True, screen hidden True"));
+            Is.EqualTo("small held True, small pressed True, full held True, blocked True, ui key True, map True, " +
+                       "screen hidden True"));
     }
 }
