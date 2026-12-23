@@ -171,9 +171,9 @@ internal static class ModSettings
         FullScreenKey = FullKeyBind.Setting;
 
         SmallCameraPad = KyPadCombo.Bind(c, "Controls", "SmallCameraPad", "JoyLTrigger+JoyLBumper+JoyButtonX",
-            "Gamepad combo for the small rear-view camera (same as SmallCameraKey, follows SmallCameraKeyMode)");
+            "Shows the small rear-view camera (same as SmallCameraKey, follows SmallCameraKeyMode)");
         FullScreenPad = KyPadCombo.Bind(c, "Controls", "FullScreenPad", "JoyLTrigger+JoyLBumper+JoyButtonB",
-            "Gamepad combo, hold it to see behind you on the whole screen (same as FullScreenKey)");
+            "Shows what is behind you on the whole screen while you hold it (same as FullScreenKey)");
 
         SmallHeight = c.Bind("SmallCamera", "Height", SmallCameraLayout.DefaultHeight, new ConfigDescription(
             "Height of the small camera in screen pixels; the width follows at 16:9 (450 = 800x450).",
