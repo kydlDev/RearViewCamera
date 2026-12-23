@@ -5,9 +5,9 @@ using System.IO;
 using BepInEx;
 using HarmonyLib;
 using KydlCore.Common;
+using KydlCore.Integrations.Harmony;
 using RearViewCamera.Bootstrap;
 using RearViewCamera.Configuration;
-using RearViewCamera.Core;
 using RearViewCamera.Ui;
 using UnityEngine;
 
@@ -23,7 +23,7 @@ namespace RearViewCamera;
 [BepInDependency("com.kydldev.KydlCore",
     "1.3.0")] // the UI (panel, input lock, KY hub): manifest KydlDev-KydlCore-1.1.3, same version
 // Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, ClientOnly - MIGRATION_PLAN part 0).
-public sealed class Plugin : BaseUnityPlugin, IDisposable
+public sealed class Plugin : BaseUnityPlugin
 {
     // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG
     // heading (tests check it).
@@ -32,7 +32,6 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
     internal const string ModVersion = "2.0.3";
     internal const string BundleName = "rearviewcamera";
 
-    private ConfigReloader _cfgWatcher;
     private ModInstaller _installer;
 
     internal static Plugin Instance { get; private set; }
@@ -55,38 +54,23 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
                 Config); // network check + server-decided settings (KydlCore KyNetwork)
         RuleLog.Sink = ModLog.Verbose; // the pure code logs through ModLog (PROJECT_RULES 8, KydlCore D-103)
         RuleLog.DebugOn = () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value;
-        _cfgWatcher = new ConfigReloader(Config);
         Loc.Register(UiText.En);
 
         Bundle = KyBundles.Load(BundleName);
-        new Harmony(ModGuid).PatchAll(typeof(Plugin)
-            .Assembly); // no Harmony patches today; new ones go into src/Integrations/Harmony
+        KyPatches.ApplyAll(new Harmony(ModGuid),
+            "parts of the mod do not work"); // no Harmony patches today; new ones go into src/Integrations/Harmony
         _installer = new ModInstaller(Config);
         bool installed = _installer.Install();
         KyConfigText.Register(Config); // after the last Bind: F6 / F1 texts come from English.json (1.3.0)
-        Config.SettingChanged += (s, e) =>
-        {
-            if (_installer != null)
-            {
-                _installer.Refresh();
-            }
-        };
-        ModLog.Verbose("Plugin: Awake finished (architecture " + Architecture.Tag + ", features " +
-                       (installed ? "started" : "had failures") + ", small key " +
-                       ModSettings.SmallCameraKey.Value.MainKey + " " + ModSettings.SmallCameraKeyMode.Value +
-                       ", full-screen key " + ModSettings.FullScreenKey.Value + ")");
+        ModLog.Verbose("Plugin: Awake finished, installer " + (installed ? "ok" : "had failures") +
+                       ", " + adminShared + " setting(s) decided by the server");
     }
 
     private void Update()
     {
         if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Update", RuleLog.HotSeconds))
         {
-            ModLog.Every("Plugin.Update", RuleLog.HotSeconds, $"Plugin.Update() - watcher={_cfgWatcher != null}");
-        }
-
-        if (_cfgWatcher != null)
-        {
-            _cfgWatcher.Tick();
+            ModLog.Every("Plugin.Update", RuleLog.HotSeconds, $"Plugin.Update: installer={_installer != null}");
         }
 
         RearViewController.Tick(); // also handles EnableMod off (hides and frees everything)
@@ -104,7 +88,6 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
 
     private void OnDestroy()
     {
-        Dispose();
         if (_installer != null)
         {
             _installer.Uninstall();
@@ -113,17 +96,5 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
 
         RearViewController.Shutdown();
         ModLog.Verbose($"Plugin: destroyed ({ModGuid} {ModVersion})");
-    }
-
-    /// Frees the config watcher.
-    public void Dispose()
-    {
-        if (_cfgWatcher != null)
-        {
-            _cfgWatcher.Dispose();
-            _cfgWatcher = null;
-        }
-
-        ModLog.Verbose($"Plugin: disposed, watcher={_cfgWatcher != null}");
     }
 }
