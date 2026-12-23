@@ -63,14 +63,12 @@ internal sealed class ModInstaller
             Current = null;
         }
 
+        bool uninstall = r.IsSuccess && gone;
+        if (RuleLog.IsOn())
         {
-            bool uninstall = r.IsSuccess && gone;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ModInstaller.Uninstall: returns {uninstall} (line 40)");
-            }
-
-            return uninstall;
+            ModLog.Verbose($"ModInstaller.Uninstall: returns {uninstall} (line 40)");
         }
+
+        return uninstall;
     }
 }

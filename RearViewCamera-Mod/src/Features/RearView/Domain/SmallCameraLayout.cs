@@ -31,16 +31,14 @@ internal struct HudRect : IEquatable<HudRect>
             RuleLog.Every("HudRect.SameAs", RuleLog.HotSeconds, $"HudRect.SameAs(o={o})");
         }
 
+        bool abs = Math.Abs(X - o.X) < SameTolerance && Math.Abs(Y - o.Y) < SameTolerance &&
+                   Math.Abs(Width - o.Width) < SameTolerance && Math.Abs(Height - o.Height) < SameTolerance;
+        if (RuleLog.IsOn())
         {
-            bool abs = Math.Abs(X - o.X) < SameTolerance && Math.Abs(Y - o.Y) < SameTolerance &&
-                       Math.Abs(Width - o.Width) < SameTolerance && Math.Abs(Height - o.Height) < SameTolerance;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("HudRect.SameAs:23", RuleLog.HotSeconds, $"HudRect.SameAs: returns {abs} (line 23)");
-            }
-
-            return abs;
+            RuleLog.Every("HudRect.SameAs:23", RuleLog.HotSeconds, $"HudRect.SameAs: returns {abs} (line 23)");
         }
+
+        return abs;
     }
 
     /// Exact equality of every field (SameAs is the tolerant one).

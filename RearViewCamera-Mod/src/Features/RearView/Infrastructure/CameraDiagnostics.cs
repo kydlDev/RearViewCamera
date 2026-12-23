@@ -133,16 +133,14 @@ internal static class CameraDiagnostics
             sb.Append("; ");
         }
 
+        string commandBuffers = sb.Length > 0 ? sb.ToString() : "none";
+        if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.CommandBuffers:73", RuleLog.HotSeconds))
         {
-            string commandBuffers = sb.Length > 0 ? sb.ToString() : "none";
-            if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.CommandBuffers:73", RuleLog.HotSeconds))
-            {
-                ModLog.Every("CameraDiagnostics.CommandBuffers:73", RuleLog.HotSeconds,
-                    $"CameraDiagnostics.CommandBuffers: returns {commandBuffers} (line 73)");
-            }
-
-            return commandBuffers;
+            ModLog.Every("CameraDiagnostics.CommandBuffers:73", RuleLog.HotSeconds,
+                $"CameraDiagnostics.CommandBuffers: returns {commandBuffers} (line 73)");
         }
+
+        return commandBuffers;
     }
 
     private static string Components(GameObject go)
@@ -170,16 +168,14 @@ internal static class CameraDiagnostics
             sb.Append(", ");
         }
 
+        string toString = sb.ToString().TrimEnd(',', ' ');
+        if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.Components:87", RuleLog.HotSeconds))
         {
-            string toString = sb.ToString().TrimEnd(',', ' ');
-            if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.Components:87", RuleLog.HotSeconds))
-            {
-                ModLog.Every("CameraDiagnostics.Components:87", RuleLog.HotSeconds,
-                    $"CameraDiagnostics.Components: returns {toString} (line 87)");
-            }
-
-            return toString;
+            ModLog.Every("CameraDiagnostics.Components:87", RuleLog.HotSeconds,
+                $"CameraDiagnostics.Components: returns {toString} (line 87)");
         }
+
+        return toString;
     }
 
     private static string LayerCull(Camera c)
@@ -199,16 +195,14 @@ internal static class CameraDiagnostics
             }
         }
 
+        string layerCull = sb.Length > 0 ? sb.ToString() : "none";
+        if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.LayerCull:97", RuleLog.HotSeconds))
         {
-            string layerCull = sb.Length > 0 ? sb.ToString() : "none";
-            if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.LayerCull:97", RuleLog.HotSeconds))
-            {
-                ModLog.Every("CameraDiagnostics.LayerCull:97", RuleLog.HotSeconds,
-                    $"CameraDiagnostics.LayerCull: returns {layerCull} (line 97)");
-            }
-
-            return layerCull;
+            ModLog.Every("CameraDiagnostics.LayerCull:97", RuleLog.HotSeconds,
+                $"CameraDiagnostics.LayerCull: returns {layerCull} (line 97)");
         }
+
+        return layerCull;
     }
 
     private static string Path(Transform t)
@@ -224,15 +218,13 @@ internal static class CameraDiagnostics
             p = x.name + "/" + p;
         }
 
+        string pathResult = p;
+        if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.Path:105", RuleLog.HotSeconds))
         {
-            string pathResult = p;
-            if (RuleLog.IsOn() && ModLog.IsDue("CameraDiagnostics.Path:105", RuleLog.HotSeconds))
-            {
-                ModLog.Every("CameraDiagnostics.Path:105", RuleLog.HotSeconds,
-                    $"CameraDiagnostics.Path: returns {pathResult} (line 105)");
-            }
-
-            return pathResult;
+            ModLog.Every("CameraDiagnostics.Path:105", RuleLog.HotSeconds,
+                $"CameraDiagnostics.Path: returns {pathResult} (line 105)");
         }
+
+        return pathResult;
     }
 }

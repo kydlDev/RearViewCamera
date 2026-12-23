@@ -64,15 +64,13 @@ internal static class OccluderLift
             return toward;
         }
 
+        float towardResult = current + Math.Sign(target - current) * step;
+        if (RuleLog.IsOn())
         {
-            float towardResult = current + Math.Sign(target - current) * step;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("OccluderLift.Toward:34", RuleLog.HotSeconds,
-                    $"OccluderLift.Toward: returns {towardResult} (line 34)");
-            }
-
-            return towardResult;
+            RuleLog.Every("OccluderLift.Toward:34", RuleLog.HotSeconds,
+                $"OccluderLift.Toward: returns {towardResult} (line 34)");
         }
+
+        return towardResult;
     }
 }
