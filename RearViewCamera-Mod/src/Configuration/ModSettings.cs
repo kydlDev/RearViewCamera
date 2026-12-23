@@ -1,10 +1,7 @@
 // ModSettings.cs - All settings in one place (user rule, every mod): * PLAYER CONFIG (BepInEx entries below,
 
-using System.Collections;
 using System.Linq;
-using System.Reflection;
 using BepInEx.Configuration;
-using HarmonyLib;
 using KydlCore.Common;
 using RearViewCamera.Logic;
 using UnityEngine;
@@ -127,7 +124,7 @@ internal static class ModSettings
                 ConfigTools.Capture(c); // before the first Bind: every Bind saves the file with what BepInEx parsed
 
         EnableMod = c.Bind("General", "Enable Mod", KyMovedSettings.Old(c, true, "General", "Enable mod", "General",
-            "EnableAll"),
+                "EnableAll"),
             ConfigOrder.First("Switches the whole mod on / off while playing. Off: no rear view is shown."));
 
         SmallKeyBind = KyKey.Bind(c, "Controls", "SmallCameraKey", new KeyboardShortcut(KeyCode.N),

@@ -22,8 +22,11 @@ internal static class InGameTests
     private const float BuriedMetres = 6f;
 
     /// The player config is bound and the mod is switched on.
-    internal static string Startup_ConfigBound() => TestLabSupport.ConfigBound(ModSettings.EnableMod,
-        ModSettings.DebugLog);
+    internal static string Startup_ConfigBound()
+    {
+        return TestLabSupport.ConfigBound(ModSettings.EnableMod,
+            ModSettings.DebugLog);
+    }
 
     /// The small window would sit fully on screen, 16:9, under the minimap (computed with the controller's minimap
     /// lookup, nothing is shown).
