@@ -7,6 +7,7 @@ namespace RearViewCamera.Benchmarks;
 ///     Layout maths for the rear-view picture: the small camera is placed again whenever the screen, the minimap or a
 ///     setting changes; the key logic runs every frame.
 /// </summary>
+// Runs: every frame
 [MemoryDiagnoser]
 public class LayoutBenchmarks
 {
