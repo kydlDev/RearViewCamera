@@ -22,19 +22,8 @@ internal static class InGameTests
     private const float BuriedMetres = 6f;
 
     /// The player config is bound and the mod is switched on.
-    internal static string Startup_ConfigBound()
-    {
-        if (ModSettings.EnableMod == null)
-        {
-            return "FAIL: ModSettings.Bind did not run (EnableMod is null)";
-        }
-
-        return ModSettings.On
-            ? "PASS: EnableMod on, small key " + ModSettings.SmallCameraKey.Value.MainKey + " (" +
-              ModSettings.SmallCameraKeyMode.Value + "), full-screen key " + ModSettings.FullScreenKey.Value +
-              ", height " + ModSettings.SmallHeight.Value + " px"
-            : "SKIP: EnableMod is off in the config";
-    }
+    internal static string Startup_ConfigBound() => TestLabSupport.ConfigBound(ModSettings.EnableMod,
+        ModSettings.DebugLog);
 
     /// The small window would sit fully on screen, 16:9, under the minimap (computed with the controller's minimap
     /// lookup, nothing is shown).

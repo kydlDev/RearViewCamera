@@ -1,7 +1,6 @@
 // MinimapLocator.cs - Where the game's small minimap is on screen
 
 using KydlCore.Common;
-using RearViewCamera.Core;
 using UnityEngine;
 
 namespace RearViewCamera;

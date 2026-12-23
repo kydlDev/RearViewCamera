@@ -1,7 +1,6 @@
 // AnimalLift.cs - R7 / D-031, game side: finds a creature between the player's eyes and the rear camera (or
 
 using KydlCore.Common;
-using RearViewCamera.Core;
 using RearViewCamera.Logic;
 using UnityEngine;
 

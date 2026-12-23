@@ -1,7 +1,6 @@
 // KeyReader.cs - Reads one rear-view key: through KyKey, or through ZInput for a backup key
 
 using KydlCore.Common;
-using RearViewCamera.Core;
 using UnityEngine;
 
 namespace RearViewCamera;

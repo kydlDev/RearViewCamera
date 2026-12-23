@@ -3,7 +3,6 @@
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
 using KydlCore.Ui;
-using RearViewCamera.Core;
 using RearViewCamera.Game;
 using RearViewCamera.Logic;
 using UnityEngine;

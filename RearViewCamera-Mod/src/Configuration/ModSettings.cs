@@ -6,7 +6,6 @@ using System.Reflection;
 using BepInEx.Configuration;
 using HarmonyLib;
 using KydlCore.Common;
-using RearViewCamera.Core;
 using RearViewCamera.Logic;
 using UnityEngine;
 
@@ -23,7 +22,6 @@ namespace RearViewCamera;
 /// </summary>
 internal static class ModSettings
 {
-    private const int PairLength = 2;
     private const int MaxOffsetX = 1500;
     private const int MaxOffsetY = 1000;
     private const float MaxDistance = 3f;
@@ -121,33 +119,6 @@ internal static class ModSettings
     /// Is the mod switched on ([General] Enable Mod)? Off = inert: nothing shown, camera released.
     internal static bool On => EnableMod == null || EnableMod.Value;
 
-    /// The value the player had in an entry that moved (still in the file as an orphan before DropRemoved deletes it):
-    /// the first of the given (section, key, section, key, ...) pairs that holds a bool; true when there is none.
-    private static bool Old(ConfigFile c, params string[] sectionAndKey)
-    {
-        // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same
-        // way)
-        PropertyInfo orphans = AccessTools.Property(typeof(ConfigFile), "OrphanedEntries");
-        IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
-        bool old = true;
-        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += PairLength)
-        {
-            var def = new ConfigDefinition(sectionAndKey[i], sectionAndKey[i + 1]);
-            if (dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out bool b))
-            {
-                old = b;
-                break;
-            }
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModSettings.Old: returns {old} (pairs={sectionAndKey.Length / PairLength})");
-        }
-
-        return old;
-    }
-
     /// Expected outcome: every player entry is bound (returns that check).
     internal static bool Bind(ConfigFile c)
     {
@@ -155,7 +126,8 @@ internal static class ModSettings
             savedLines =
                 ConfigTools.Capture(c); // before the first Bind: every Bind saves the file with what BepInEx parsed
 
-        EnableMod = c.Bind("General", "Enable Mod", Old(c, "General", "Enable mod", "General", "EnableAll"),
+        EnableMod = c.Bind("General", "Enable Mod", KyMovedSettings.Old(c, true, "General", "Enable mod", "General",
+            "EnableAll"),
             ConfigOrder.First("Switches the whole mod on / off while playing. Off: no rear view is shown."));
 
         SmallKeyBind = KyKey.Bind(c, "Controls", "SmallCameraKey", new KeyboardShortcut(KeyCode.N),

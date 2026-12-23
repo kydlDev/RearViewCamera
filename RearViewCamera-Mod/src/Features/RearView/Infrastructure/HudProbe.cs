@@ -2,7 +2,6 @@
 
 using System.Collections.Generic;
 using KydlCore.Common;
-using RearViewCamera.Core;
 using RearViewCamera.Logic;
 using UnityEngine;
 using UnityEngine.UI;

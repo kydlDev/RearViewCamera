@@ -52,13 +52,14 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         // 2.0.0: KydlCore owns the UI root, the log sinks of the UI kit and the input lock - this mod sets none of them
         ModSettings.Bind(Config);
         int adminShared =
-            ModSync.ShareAdminOnly(Config); // network check + server-decided settings (KydlCore KyNetwork)
+            KyNetwork.ShareAdminOnly(ModSync.Sync,
+                Config); // network check + server-decided settings (KydlCore KyNetwork)
         RuleLog.Sink = ModLog.Verbose; // the pure code logs through ModLog (PROJECT_RULES 8, KydlCore D-103)
         RuleLog.DebugOn = () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value;
         _cfgWatcher = new ConfigReloader(Config);
         Loc.Register(UiText.En);
 
-        Bundle = LoadBundle();
+        Bundle = KyBundles.Load(BundleName);
         new Harmony(ModGuid).PatchAll(typeof(Plugin)
             .Assembly); // no Harmony patches today; new ones go into src/Integrations/Harmony
         _installer = new ModInstaller(Config);
@@ -125,62 +126,5 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         }
 
         ModLog.Verbose($"Plugin: disposed, watcher={_cfgWatcher != null}");
-    }
-
-    // 1) embedded in the DLL (Kydl.Mod.targets embeds Assets\<bundle>; read fully into memory: LoadFromStream breaks
-    // once the stream
-    //    is disposed), 2) the file next to the DLL (the Gale test profile gets both). No bundle at all is normal for a
-    //    new mod.
-    private static AssetBundle LoadBundle()
-    {
-        Assembly asm = typeof(Plugin).Assembly;
-        foreach (string res in asm.GetManifestResourceNames())
-        {
-            if (res != BundleName && !res.EndsWith("." + BundleName))
-            {
-                continue;
-            }
-
-            using (Stream stream = asm.GetManifestResourceStream(res))
-            {
-                using (var ms = new MemoryStream())
-                {
-                    if (stream != null)
-                    {
-                        stream.CopyTo(ms);
-                    }
-
-                    var b = AssetBundle.LoadFromMemory(ms.ToArray());
-                    if (b != null)
-                    {
-                        ModLog.Verbose("Plugin: bundle '" + BundleName + "' loaded from the DLL (" +
-                                       b.GetAllAssetNames().Length + " asset(s))");
-                        return b;
-                    }
-
-                    ModLog.Warn("Plugin: the embedded bundle '" + res + "' could not be loaded");
-                }
-            }
-        }
-
-        string path = Path.Combine(Path.GetDirectoryName(asm.Location) ?? "", BundleName);
-        if (!File.Exists(path))
-        {
-            ModLog.Verbose("Plugin: no bundle '" + BundleName + "' (not embedded, not at " + path +
-                           ") - fine until the mod has assets");
-            return null;
-        }
-
-        var fromFile = AssetBundle.LoadFromFile(path);
-        if (fromFile == null)
-        {
-            ModLog.Warn("Plugin: bundle file " + path + " could not be loaded");
-        }
-        else
-        {
-            ModLog.Verbose("Plugin: bundle loaded from " + path);
-        }
-
-        return fromFile;
     }
 }

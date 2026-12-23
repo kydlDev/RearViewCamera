@@ -3,7 +3,6 @@
 using System;
 using KydlCore.Common;
 using KydlCore.Ui;
-using RearViewCamera.Core;
 using RearViewCamera.Game;
 using RearViewCamera.Logic;
 using RearViewCamera.Rendering;

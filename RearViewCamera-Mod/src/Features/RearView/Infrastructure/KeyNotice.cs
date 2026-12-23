@@ -2,7 +2,6 @@
 
 using KydlCore.Common;
 using KydlCore.Ui;
-using RearViewCamera.Core;
 using RearViewCamera.Ui;
 using UnityEngine;
 using UnityEngine.UIElements;

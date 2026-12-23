@@ -1,7 +1,6 @@
 // SmallWindowPlacer.cs - Where the small rear-view window goes on screen
 
 using KydlCore.Common;
-using RearViewCamera.Core;
 using RearViewCamera.Game;
 using RearViewCamera.Logic;
 using UnityEngine;

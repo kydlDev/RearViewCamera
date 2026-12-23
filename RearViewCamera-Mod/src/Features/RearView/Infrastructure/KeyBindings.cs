@@ -10,7 +10,6 @@ using BepInEx.Bootstrap;
 using BepInEx.Configuration;
 using HarmonyLib;
 using KydlCore.Common;
-using RearViewCamera.Core;
 using RearViewCamera.Logic;
 using UnityEngine;
 using UnityEngine.InputSystem;

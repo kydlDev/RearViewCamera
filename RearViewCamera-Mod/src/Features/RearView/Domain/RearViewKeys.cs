@@ -1,7 +1,6 @@
 // RearViewKeys.cs - The key state of one frame, read by the controller from the game and handed to
 
 using System;
-using RearViewCamera.Core;
 
 namespace RearViewCamera.Logic;
 

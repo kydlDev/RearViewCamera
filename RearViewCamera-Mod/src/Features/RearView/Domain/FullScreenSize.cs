@@ -1,7 +1,6 @@
 // FullScreenSize.cs - Render-texture size of the full-screen rear view (D-033, supersedes D-023 / D-024): at mos
 
 using System;
-using RearViewCamera.Core;
 
 namespace RearViewCamera.Logic;
 

@@ -1,7 +1,6 @@
 // RearViewRenderer.cs - Owns the rear camera and its RenderTexture (ported from the old RVC)
 
 using KydlCore.Common;
-using RearViewCamera.Core;
 using UnityEngine;
 
 namespace RearViewCamera.Rendering;

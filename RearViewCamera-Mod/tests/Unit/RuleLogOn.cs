@@ -1,7 +1,6 @@
 // RuleLogOn.cs - Switches the pure code's debug logging on for every unit test (so the log lines run too)
 
 using System.Collections.Generic;
-using RearViewCamera.Core;
 
 namespace RearViewCamera.Tests.Unit;
 

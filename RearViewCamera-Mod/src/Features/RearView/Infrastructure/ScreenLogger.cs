@@ -1,7 +1,6 @@
 // ScreenLogger.cs - Logs when the open screen (inventory, map, ...) changes
 
 using KydlCore.Common;
-using RearViewCamera.Core;
 
 namespace RearViewCamera;
 

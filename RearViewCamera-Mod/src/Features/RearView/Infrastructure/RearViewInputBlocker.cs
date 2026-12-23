@@ -6,7 +6,6 @@ using System.Reflection;
 using BepInEx;
 using BepInEx.Bootstrap;
 using KydlCore.Common;
-using RearViewCamera.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;

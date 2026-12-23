@@ -2,7 +2,6 @@
 
 using System.Linq;
 using KydlCore.Common;
-using RearViewCamera.Core;
 using UnityEngine;
 using UnityEngine.PostProcessing;
 
