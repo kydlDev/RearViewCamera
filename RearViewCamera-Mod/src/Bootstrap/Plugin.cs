@@ -1,6 +1,5 @@
 // Plugin.cs - RearViewCamera: client-only rear view - a small camera window under the minimap (key N, to
 
-using System;
 using System.IO;
 using BepInEx;
 using HarmonyLib;
