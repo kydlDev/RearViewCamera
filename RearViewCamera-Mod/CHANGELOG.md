@@ -2,17 +2,21 @@
 
 ## 2.0.3
 
+### New
+- **Play it in your language:** every text, the settings page included, can be translated. Copy `config/RearViewCamera/translation/English.json` to `German.json`, `French.json` and so on and translate the right-hand side of each line.
+
 ### Changed
-- The code that starts the mod, adds its F6 page and reads the settings of older versions comes from KydlCore 1.3.0 instead of an own copy. Nothing changes while you play.
-- Needs KydlCore 1.3.0 or newer. KydlCore writes `config/RearViewCamera/translation/English.json` when the game starts; copy it to `German.json`, `French.json` and so on to translate the mod.
-- SmallCameraKey and FullScreenKey are read through KydlCore's key helper: they are only active while you play, a conflict with another mod's or the game's key is reported at startup, and they can carry a modifier (e.g. Shift+N). The existing `N` / `J` values keep working. The backup keys (Home / End) still take over when your key is taken.
-- The settings page (F6) shows every section name, setting name, description and the tab title in your language too.
+- Needs KydlCore 1.3.0 or newer. It now does the start-up, the F6 page and the settings for every KydlDev mod; nothing changes while you play.
+- The two keys work only while you play, can have a second key such as Shift+N, and a clash with another mod or the game is reported. Your `N` and `J` keep working, and Home and End still take over when a key is taken.
+- README: shorter.
 
 ### Testing
-- Unit tests: 103 passed.
-- Integration tests: 53 passed.
-- TestLab tests (in game with DrakesTestLab): the full suite of 9 tests per run, run 3 times in a row on the release build, all green.
-- Visual tests: 1 (the pages of the F6 menu, looked at in the test run: texts and values are right and nothing is cut off).
+- Unit tests: 103 (4 of them check a rule with random values, FsCheck)
+- Integration tests: 62
+- Coverage of the testable code: 100%. Mutation testing (Stryker): 96.9% of the changes to the code are noticed by the tests, in every file at least 85%
+- Benchmarks: 5, all inside their time limits
+- TestLab tests: 10 in the suite; the runs in the game on this build are still to come
+- Visual tests: 1 (the F6 pages)
 
 ## 2.0.2
 
