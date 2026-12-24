@@ -36,6 +36,8 @@ Press **F6** and pick Rear View Camera, or edit `BepInEx/config/com.kydldev.Rear
 
 The keys and gamepad buttons are in the Controls section.
 
+The FAQ on the mod page explains every setting and answers the how-to and troubleshooting questions.
+
 ## Multiplayer
 Only you need it, on any server, together with KydlCore. If the server has it too, both need the same version.
 
